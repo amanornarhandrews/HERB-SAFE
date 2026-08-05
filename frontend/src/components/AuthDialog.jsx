@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import './AuthDialog.css';
+
+export default function AuthDialog({ open, onClose, initialMode = 'signin' }) {
+  const { signIn, signUp } = useAuth();
+  const [mode, setMode] = useState(initialMode);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const emailRef = useRef(null);
+  const dialogRef = useRef(null);
+
+  const isSignUp = mode === 'signup';
+
+  useEffect(() => {
+    if (!open) return;
+    setMode(initialMode);
+    setError(null);
+    // Focus the first field when the dialog opens.
+    const id = setTimeout(() => emailRef.current?.focus(), 60);
+    return () => clearTimeout(id);
+  }, [open, initialMode]);
+
+  // Escape closes, and focus is kept inside the dialog while it is open.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e) {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab') return;
+      const focusables = dialogRef.current?.querySelectorAll(
+        'button, input, [href], select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusables?.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (isSignUp) await signUp(email, password, displayName);
+      else await signIn(email, password);
+      onClose();
+      setEmail('');
+      setPassword('');
+      setDisplayName('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div
+        className="auth-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
+        ref={dialogRef}
+      >
+        <button type="button" className="auth-dialog__close" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <h2 id="auth-title">{isSignUp ? 'Create an account' : 'Welcome back'}</h2>
+        <p className="auth-dialog__lede">
+          {isSignUp
+            ? 'Save your chats and checks so you can come back to them later.'
+            : 'Sign in to see your saved chats and checks.'}
+        </p>
+
+        <form onSubmit={handleSubmit}>
+          {isSignUp && (
+            <label>
+              <span>Name <em>(optional)</em></span>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Ama"
+                autoComplete="name"
+              />
+            </label>
+          )}
+
+          <label>
+            <span>Email</span>
+            <input
+              ref={emailRef}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </label>
+
+          <label>
+            <span>Password</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={isSignUp ? 'At least 8 characters' : 'Your password'}
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              minLength={isSignUp ? 8 : undefined}
+              required
+            />
+          </label>
+
+          {error && (
+            <p className="auth-dialog__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="auth-dialog__submit" disabled={busy}>
+            {busy ? (
+              <>
+                <span className="auth-dialog__spinner" aria-hidden="true" />
+                {isSignUp ? 'Creating account…' : 'Signing in…'}
+              </>
+            ) : isSignUp ? (
+              'Create account'
+            ) : (
+              'Sign in'
+            )}
+          </button>
+        </form>
+
+        <p className="auth-dialog__switch">
+          {isSignUp ? 'Already have an account?' : "Don't have an account?"}
+          <button type="button" onClick={() => { setMode(isSignUp ? 'signin' : 'signup'); setError(null); }}>
+            {isSignUp ? 'Sign in' : 'Create one'}
+          </button>
+        </p>
+
+        <p className="auth-dialog__guest">
+          You can keep using HerbSafe without an account — your history just won&rsquo;t be saved.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,224 @@
+.ac {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+}
+
+/* The focus-within transform below makes .ac__field a stacking context, which
+   traps the dropdown's z-index inside it. Without raising the field itself,
+   later siblings (the Check button) paint over the open suggestion list. */
+.ac:has(.ac__field:focus-within),
+.ac:has(.ac__field.is-open) {
+  z-index: 40;
+}
+
+.ac__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* ---------------------------------------------------------------- field */
+
+.ac__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.ac__field:hover {
+  border-color: var(--border-strong);
+}
+
+.ac__field:focus-within,
+.ac__field.is-open {
+  z-index: 40;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.ac__field-icon,
+.ac__selected-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 1.05rem;
+  line-height: 1;
+  width: 22px;
+  opacity: 0.85;
+}
+
+.ac__field input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 1rem;
+}
+
+.ac__field input::placeholder {
+  color: var(--ink-faint);
+}
+
+.ac__spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  animation: hs-spin 0.7s linear infinite;
+}
+
+/* ------------------------------------------------------------- dropdown */
+
+.ac__list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  animation: hs-drop-in var(--dur-2) var(--ease-out);
+  transform-origin: top center;
+}
+
+.ac__list li {
+  animation: hs-fade-up var(--dur-3) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+.ac__list li button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  background: none;
+  border-radius: var(--r-sm);
+  font-size: 0.95rem;
+  color: var(--ink);
+  transition: background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.ac__list li.is-cursor button {
+  background: var(--primary-soft);
+  transform: translateX(3px);
+}
+
+.ac__primary {
+  font-weight: 600;
+}
+
+.ac__primary mark {
+  background: var(--accent-soft);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.ac__secondary {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+
+.ac__empty {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 25;
+  padding: 14px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  animation: hs-drop-in var(--dur-2) var(--ease-out);
+}
+
+/* ------------------------------------------------------------- selected */
+
+.ac__selected {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px 11px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-sm);
+  animation: hs-pop var(--dur-3) var(--ease-spring);
+}
+
+.ac__selected-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.ac__selected-text strong {
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac__selected-text small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+
+.ac__clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+
+.ac__clear:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+  transform: rotate(90deg);
+}

@@ -1,0 +1,364 @@
+.layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------- ambient backdrop */
+
+.layout__aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.layout__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.layout__blob--a {
+  top: -18vh;
+  left: -10vw;
+  width: 58vw;
+  height: 58vw;
+  background: var(--bg-tint-a);
+  animation: hs-drift 26s var(--ease-in-out) infinite;
+}
+
+.layout__blob--b {
+  top: -12vh;
+  right: -14vw;
+  width: 46vw;
+  height: 46vw;
+  background: var(--bg-tint-b);
+  animation: hs-drift 32s var(--ease-in-out) infinite reverse;
+}
+
+.layout__blob--c {
+  bottom: -22vh;
+  left: 30vw;
+  width: 52vw;
+  height: 52vw;
+  background: var(--bg-tint-c);
+  animation: hs-drift 38s var(--ease-in-out) infinite;
+}
+
+/* --------------------------------------------------------------- header */
+
+.layout__header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface-glass);
+  border-bottom: 1px solid var(--border-soft);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  animation: hs-fade-in var(--dur-4) var(--ease-out) backwards;
+}
+
+.layout__header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.layout__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--primary-ink);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+
+.layout__brand:hover {
+  transform: translateY(-1px);
+}
+
+.layout__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--border-soft);
+  transition: transform var(--dur-3) var(--ease-spring), box-shadow var(--dur-3) var(--ease-out);
+}
+
+.layout__brand:hover .layout__mark {
+  transform: rotate(-8deg) scale(1.05);
+  box-shadow: var(--shadow-primary);
+}
+
+.layout__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.layout__tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ nav */
+
+.layout__nav {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-soft);
+}
+
+.layout__nav-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  box-shadow: var(--shadow-primary);
+  transition: transform var(--dur-3) var(--ease-spring), width var(--dur-3) var(--ease-spring),
+    opacity var(--dur-2) var(--ease-out);
+  will-change: transform, width;
+}
+
+.layout__nav a {
+  position: relative;
+  z-index: 1;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.layout__nav a:hover {
+  color: var(--primary-ink);
+}
+
+.layout__nav a.is-active,
+.layout__nav a.is-active:hover {
+  color: var(--on-primary);
+}
+
+/* ------------------------------------------------------- header actions */
+
+.layout__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+/* --------------------------------------------------------- theme toggle */
+
+.layout__theme {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  overflow: hidden;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+
+.layout__theme:hover {
+  color: var(--primary);
+  border-color: var(--border-strong);
+  transform: rotate(-12deg) scale(1.06);
+}
+
+.layout__theme:active {
+  transform: scale(0.94);
+}
+
+.layout__theme-icon {
+  display: grid;
+  place-items: center;
+  animation: hs-theme-swap var(--dur-4) var(--ease-spring);
+}
+
+@keyframes hs-theme-swap {
+  from { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ----------------------------------------------------------------- main */
+
+.layout__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+  animation: hs-fade-up var(--dur-4) var(--ease-out);
+}
+
+/* ----------------------------------------------------- chat: app shell */
+
+/* Exact height (not min-height) so the flex children divide the viewport
+   precisely and the thread can own every pixel that is left over. */
+.layout--chat {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.layout--chat .layout__main {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* lets the scroll container inside actually shrink */
+  max-width: 100%;
+  padding: 16px 24px 20px;
+}
+
+/* The disclaimer moves next to the composer, where it stays visible without
+   costing the thread a whole footer's worth of height. */
+.layout--chat .layout__footer {
+  display: none;
+}
+
+/* --------------------------------------------------------------- footer */
+
+.layout__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px 24px;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.layout__footer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 0 var(--primary-soft);
+  animation: hs-footer-pulse 2.6s var(--ease-in-out) infinite;
+  flex: none;
+}
+
+@keyframes hs-footer-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--border-strong); }
+  50%      { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* -------------------------------------------------------- mobile tabbar */
+
+.layout__tabbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .layout__header-inner {
+    padding: 12px 16px;
+  }
+
+  /* On small screens the top nav is replaced by a bottom tab bar. */
+  .layout__nav {
+    display: none;
+  }
+
+  .layout__name {
+    font-size: 1.1rem;
+  }
+
+  .layout__main {
+    padding: 24px 16px 96px;
+  }
+
+  /* Keep the composer clear of the fixed bottom tab bar. */
+  .layout--chat .layout__main {
+    padding: 10px 12px 74px;
+  }
+
+  .layout__footer {
+    padding-bottom: 84px;
+  }
+
+  .layout__tabbar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 40;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+    padding: 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-glass-strong);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    animation: hs-fade-up var(--dur-4) var(--ease-out) backwards;
+    animation-delay: 120ms;
+  }
+
+  .layout__tabbar a {
+    text-align: center;
+    padding: 11px 8px;
+    border-radius: var(--r-pill);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-spring);
+  }
+
+  .layout__tabbar a:active {
+    transform: scale(0.96);
+  }
+
+  .layout__tabbar a.is-active {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-primary);
+  }
+}

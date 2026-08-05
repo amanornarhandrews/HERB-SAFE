@@ -1,0 +1,479 @@
+/* Sidebar + conversation, side by side on desktop. */
+.chat-shell {
+  display: flex;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Fills whatever height the app shell hands it, and never grows the page -
+   the thread scrolls internally so the composer stays put. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* -------------------------------------------------------------- toolbar */
+
+/* Deliberately slim: every pixel here is a pixel the conversation loses. */
+.chat__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: none;
+  padding: 0 4px 2px;
+}
+
+.chat__toolbar-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Only needed where the sidebar is hidden off-canvas. */
+.chat__menu-btn {
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.chat__menu-btn:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.chat__toolbar h2 {
+  font-size: 1.2rem;
+}
+
+.chat__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  border: 1px solid var(--border-soft);
+  color: var(--primary-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chat__hint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: hs-live 2s var(--ease-in-out) infinite;
+}
+
+@keyframes hs-live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* -------------------------------------------------------------- avatars */
+
+.chat__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.chat__avatar--brand,
+.chat__avatar--assistant {
+  background: var(--primary-soft);
+  border-color: var(--border-soft);
+}
+
+.chat__avatar--user {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+
+/* --------------------------------------------------------- quick prompts */
+
+.chat__prompts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.chat__prompts button {
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-glass);
+  color: var(--primary-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: hs-fade-up var(--dur-4) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 100ms);
+  transition: background var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.chat__prompts button:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-style: solid;
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.chat__prompts button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chat__prompts button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------- thread */
+
+.chat__thread {
+  flex: 1;
+  min-height: 0; /* required for the scroll container to shrink inside flex */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm) inset;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  scroll-behavior: smooth;
+}
+
+/* Assistant answers can be long, so they get a comfortable reading measure
+   rather than the narrow bubble a short user message needs. */
+.chat__row {
+  display: flex;
+  gap: 12px;
+  max-width: 100%;
+  animation: hs-bubble-in var(--dur-4) var(--ease-spring) backwards;
+}
+
+.chat__row--user {
+  max-width: 80%;
+}
+
+@keyframes hs-bubble-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.chat__row--user {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.chat__row--assistant {
+  align-self: flex-start;
+}
+
+.chat__bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.chat__bubble--assistant {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 6px;
+  color: var(--ink);
+}
+
+.chat__bubble--user {
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-bottom-right-radius: 6px;
+  color: var(--on-primary);
+}
+
+.chat__bubble.is-error {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.chat__bubble-role {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  opacity: 0.65;
+}
+
+.chat__bubble p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat__result {
+  margin-top: 8px;
+}
+
+/* A result card inside a bubble is the main reason a single answer used to
+   need several screens of scrolling. In chat it is condensed: tighter spacing,
+   smaller heading, and the repeated disclaimer dropped (it sits permanently
+   under the composer instead). */
+.chat__result .result-card {
+  box-shadow: none;
+  border-radius: var(--r-md);
+  padding: 16px 16px 14px 18px;
+  gap: 12px;
+}
+
+.chat__result .result-card__header h3 {
+  font-size: 1.15rem;
+}
+
+.chat__result .result-card__body {
+  gap: 9px;
+}
+
+/* Wide enough for the longest label ("RECOMMENDATION") at this size, so it
+   cannot collide with its value. */
+.chat__result .result-card__row {
+  grid-template-columns: 132px 1fr;
+  gap: 12px;
+}
+
+.chat__result .result-card__recommendation {
+  padding: 10px 12px;
+}
+
+.chat__result .result-card__disclaimer {
+  display: none;
+}
+
+.chat__result .result-card__foot {
+  padding-top: 10px;
+}
+
+.chat__result .gauge--sm .gauge__svg {
+  width: 78px;
+}
+
+/* ---------------------------------------------------------- suggestions */
+
+.chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chat__suggestions button {
+  padding: 7px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  animation: hs-pop var(--dur-3) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: background var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-spring);
+}
+
+.chat__suggestions button:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+  transform: translateY(-2px);
+}
+
+/* ------------------------------------------------------- typing indicator */
+
+.chat__bubble--typing {
+  min-width: 96px;
+}
+
+.chat__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+}
+
+.chat__dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: hs-dot 1.2s var(--ease-in-out) infinite;
+}
+
+.chat__dots i:nth-child(2) { animation-delay: 0.16s; }
+.chat__dots i:nth-child(3) { animation-delay: 0.32s; }
+
+/* ------------------------------------------------------------- composer */
+
+.chat__composer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.chat__disclaimer {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+
+.chat__input {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 8px 8px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.chat__input:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-sm);
+}
+
+.chat__input textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 0;
+  border: none;
+  outline: none;
+  background: none;
+  resize: none;
+  font-size: 1rem;
+  line-height: 1.5;
+  max-height: 140px;
+}
+
+.chat__input textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.chat__input button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-primary);
+  transition: background var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-spring),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.chat__input button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: scale(1.07) translateX(2px);
+}
+
+.chat__input button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.chat__input button:disabled {
+  background: var(--surface-sunken);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------- responsive */
+
+@media (max-width: 900px) {
+  .chat-shell {
+    gap: 0;
+  }
+
+  .chat__menu-btn {
+    display: grid;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat {
+    gap: 10px;
+  }
+
+  .chat__toolbar {
+    padding: 0 2px;
+  }
+
+  .chat__toolbar h2 {
+    font-size: 1.05rem;
+  }
+
+  .chat__hint {
+    display: none;
+  }
+
+  .chat__thread {
+    padding: 14px 12px;
+    gap: 14px;
+  }
+
+  .chat__row,
+  .chat__row--user {
+    max-width: 100%;
+  }
+
+  /* Avatars cost horizontal room that long answers need more than decoration. */
+  .chat__avatar {
+    display: none;
+  }
+
+  .chat__bubble {
+    padding: 12px 14px;
+  }
+
+  .chat__result .result-card__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

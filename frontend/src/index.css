@@ -1,0 +1,340 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+/* ---------------------------------------------------------------------------
+   Design tokens.
+   Every colour is declared twice: once for light, once under [data-theme=dark].
+   Components only ever reference the semantic names, never raw hex.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* Semantic — light */
+  --bg: #f6f4ee;
+  --bg-tint-a: rgba(31, 122, 77, 0.10);
+  --bg-tint-b: rgba(201, 138, 44, 0.11);
+  --bg-tint-c: rgba(38, 49, 74, 0.06);
+
+  --surface: #ffffff;
+  --surface-2: #fbfaf6;
+  --surface-sunken: #f1eee6;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-strong: rgba(255, 255, 255, 0.90);
+
+  --ink: #1e2220;
+  --ink-soft: #5e645f;
+  --ink-faint: #8b908a;
+
+  --primary: #1f7a4d;
+  --primary-hover: #1a5f3d;
+  --primary-soft: #edf5ef;
+  --primary-ink: #14472e;
+  --on-primary: #ffffff;
+
+  --accent: #c98a2c;
+  --accent-soft: rgba(201, 138, 44, 0.14);
+
+  /* Always-dark panel: white text sits on it in both themes, so it must not
+     follow --primary, which inverts to a light green in the dark palette. */
+  --panel-from: #1a5f3d;
+  --panel-to: #1b2a3d;
+
+  --border: #e4ded0;
+  --border-soft: rgba(31, 122, 77, 0.12);
+  --border-strong: rgba(31, 122, 77, 0.26);
+
+  /* Severity */
+  --sev-low: #2e8b57;
+  --sev-low-bg: #e6f4ea;
+  --sev-moderate: #b8860b;
+  --sev-moderate-bg: #fdf1d9;
+  --sev-high: #c0392b;
+  --sev-high-bg: #fbe6e3;
+  --sev-contra: #2b2b2b;
+  --sev-contra-bg: #e8e5e1;
+  /* "Insufficient data" - deliberately neutral, never green: it is an unknown,
+     not a reassurance. */
+  --sev-unknown: #5a6b8c;
+  --sev-unknown-bg: #e8ecf3;
+
+  --danger: #c0392b;
+  --danger-bg: #fbe6e3;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(24, 30, 26, 0.05);
+  --shadow-sm: 0 1px 2px rgba(24, 30, 26, 0.04), 0 4px 10px rgba(24, 30, 26, 0.05);
+  --shadow-md: 0 2px 4px rgba(24, 30, 26, 0.04), 0 12px 28px rgba(24, 30, 26, 0.08);
+  --shadow-lg: 0 4px 8px rgba(24, 30, 26, 0.05), 0 24px 56px rgba(24, 30, 26, 0.12);
+  --shadow-primary: 0 12px 26px rgba(31, 122, 77, 0.24);
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Motion */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #101512;
+  --bg-tint-a: rgba(47, 128, 85, 0.20);
+  --bg-tint-b: rgba(201, 138, 44, 0.12);
+  --bg-tint-c: rgba(90, 120, 200, 0.08);
+
+  --surface: #182019;
+  --surface-2: #1d2620;
+  --surface-sunken: #131a15;
+  --surface-glass: rgba(24, 32, 25, 0.72);
+  --surface-glass-strong: rgba(24, 32, 25, 0.92);
+
+  --ink: #e8ece8;
+  --ink-soft: #a3ada5;
+  --ink-faint: #7a847c;
+
+  --primary: #4fb37c;
+  --primary-hover: #6cc593;
+  --primary-soft: rgba(79, 179, 124, 0.14);
+  --primary-ink: #b6e2c8;
+  --on-primary: #08150e;
+
+  --accent: #e0a94c;
+  --accent-soft: rgba(224, 169, 76, 0.16);
+
+  --panel-from: #14472e;
+  --panel-to: #16202e;
+
+  --border: #2b352d;
+  --border-soft: rgba(79, 179, 124, 0.18);
+  --border-strong: rgba(79, 179, 124, 0.34);
+
+  --sev-low: #57c98a;
+  --sev-low-bg: rgba(87, 201, 138, 0.15);
+  --sev-moderate: #e3b45a;
+  --sev-moderate-bg: rgba(227, 180, 90, 0.15);
+  --sev-high: #ef7f70;
+  --sev-high-bg: rgba(239, 127, 112, 0.15);
+  --sev-contra: #d9dcd8;
+  --sev-contra-bg: rgba(217, 220, 216, 0.12);
+  --sev-unknown: #94a7c9;
+  --sev-unknown-bg: rgba(148, 167, 201, 0.15);
+
+  --danger: #ef7f70;
+  --danger-bg: rgba(239, 127, 112, 0.15);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.30), 0 12px 28px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.34), 0 24px 56px rgba(0, 0, 0, 0.50);
+  --shadow-primary: 0 12px 26px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--primary-ink);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+button {
+  font-family: var(--font-body);
+  font-size: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+input,
+textarea {
+  font-family: var(--font-body);
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: var(--r-xs);
+}
+
+/* Custom scrollbars keep long threads and dropdowns feeling part of the design. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+  background-clip: content-box;
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes hs-fade-up {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hs-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes hs-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hs-drop-in {
+  from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes hs-pop {
+  0%   { opacity: 0; transform: scale(0.9); }
+  60%  { transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes hs-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+@keyframes hs-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30%           { transform: translateY(-5px); opacity: 1; }
+}
+
+@keyframes hs-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(2%, -2%, 0) scale(1.08); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes hs-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Utility: children reveal in sequence. Each child sets --i for its position. */
+.hs-stagger > * {
+  animation: hs-fade-up var(--dur-4) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.hs-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 25%,
+    var(--border) 37%,
+    var(--surface-sunken) 63%
+  );
+  background-size: 200% 100%;
+  animation: hs-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--r-sm);
+}
+
+.hs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

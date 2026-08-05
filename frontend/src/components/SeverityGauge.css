@@ -1,0 +1,52 @@
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.gauge--sm .gauge__svg { width: 96px; }
+.gauge--md .gauge__svg { width: 128px; }
+.gauge--lg .gauge__svg { width: 168px; }
+
+.gauge__svg {
+  display: block;
+  overflow: visible;
+}
+
+.gauge__arc {
+  transition: stroke-dasharray var(--dur-4) var(--ease-out) 120ms, stroke var(--dur-3) var(--ease-out);
+  filter: drop-shadow(0 2px 6px var(--sev-bg));
+}
+
+.gauge__needle {
+  transition: transform 900ms var(--ease-spring);
+  transform-box: view-box;
+}
+
+/* Indeterminate: a dashed, empty dial with a question mark instead of a
+   needle reading, so it cannot be mistaken for a low measurement. */
+.gauge__unknown-mark {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  animation: hs-pop var(--dur-4) var(--ease-spring);
+}
+
+.gauge--unknown .gauge__arc {
+  filter: none;
+}
+
+.gauge__label {
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: var(--sev-color);
+  background: var(--sev-bg);
+  border: 1px solid currentColor;
+  animation: hs-pop var(--dur-4) var(--ease-spring) 260ms backwards;
+}

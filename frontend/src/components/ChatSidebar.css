@@ -1,0 +1,201 @@
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: none;
+  width: 248px;
+  min-height: 0;
+  padding: 12px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.chat-sidebar__new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--primary-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+
+.chat-sidebar__new:hover {
+  background: var(--primary-soft);
+  border-style: solid;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.chat-sidebar__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chat-sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chat-sidebar__group-label {
+  padding: 0 6px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.chat-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur-2) var(--ease-out);
+}
+
+.chat-sidebar__item:hover {
+  background: var(--surface-sunken);
+}
+
+.chat-sidebar__item.is-active {
+  background: var(--primary-soft);
+}
+
+.chat-sidebar__title {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.86rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-sidebar__item.is-active .chat-sidebar__title {
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+
+/* Kept out of the way until the row is hovered or focused. */
+.chat-sidebar__delete {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  border: none;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-faint);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+    background var(--dur-2) var(--ease-out);
+}
+
+.chat-sidebar__item:hover .chat-sidebar__delete,
+.chat-sidebar__delete:focus-visible {
+  opacity: 1;
+}
+
+.chat-sidebar__delete:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.chat-sidebar__skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.chat-sidebar__empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+
+.chat-sidebar__empty-title {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.chat-sidebar__empty button {
+  margin-top: 4px;
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-primary);
+  transition: background var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-spring);
+}
+
+.chat-sidebar__empty button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.chat-sidebar__scrim {
+  display: none;
+}
+
+/* Below this width the sidebar slides over the conversation instead of
+   competing with it for horizontal space. */
+@media (max-width: 900px) {
+  .chat-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 70;
+    width: 272px;
+    border-radius: 0 var(--r-xl) var(--r-xl) 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-102%);
+    transition: transform var(--dur-3) var(--ease-out);
+    padding-top: 18px;
+  }
+
+  .chat-sidebar.is-open {
+    transform: none;
+  }
+
+  .chat-sidebar__scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(12, 18, 14, 0.4);
+    animation: hs-fade-in var(--dur-2) var(--ease-out);
+  }
+}

@@ -1,0 +1,338 @@
+import { useState, useRef, useEffect, useCallback } from 'react';
+import InteractionResultCard from '../components/InteractionResultCard';
+import ChatSidebar from '../components/ChatSidebar';
+import AuthDialog from '../components/AuthDialog';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
+import './Chat.css';
+
+const WELCOME = {
+  role: 'assistant',
+  text: "Hi, I'm the HerbSafe assistant. Ask me things like \"Can I take Moringa with Metformin?\" or \"What is Ginger used for?\" You can also write in Twi.",
+};
+
+const QUICK_PROMPTS = [
+  'Can I take Moringa with Metformin?',
+  'What is Ginger used for?',
+  'Is Sobolo safe with Warfarin?',
+];
+
+function extractSuggestions(res) {
+  // herb_info / drug_info intents return suggestions at the top level;
+  // a failed interaction check nests them inside result.herbSuggestions / result.drugSuggestions.
+  if (res.suggestions && res.suggestions.length > 0) return res.suggestions;
+  if (res.result?.herbSuggestions?.length > 0) return res.result.herbSuggestions;
+  if (res.result?.drugSuggestions?.length > 0) return res.result.drugSuggestions;
+  return [];
+}
+
+const newSessionId = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s-${Date.now()}`;
+
+export default function Chat() {
+  const { user, isGuest } = useAuth();
+  const [messages, setMessages] = useState([WELCOME]);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+
+
+  // History (signed-in only)
+  const [conversations, setConversations] = useState([]);
+  const [conversationId, setConversationId] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const scrollRef = useRef(null);
+  const textareaRef = useRef(null);
+  const sessionId = useRef(newSessionId());
+
+  const refreshConversations = useCallback(async () => {
+    if (!user) {
+      setConversations([]);
+      return;
+    }
+    setHistoryLoading(true);
+    try {
+      setConversations(await api.listConversations());
+    } catch {
+      /* history is a bonus - never block the chat because it failed to load */
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [user]);
+
+  // Load history on sign-in; clear the thread pointer on sign-out so a guest
+  // never keeps writing into someone else's saved conversation.
+  useEffect(() => {
+    refreshConversations();
+    if (!user) setConversationId(null);
+  }, [user, refreshConversations]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+  }, [messages, sending]);
+
+  // Grow the composer with its content instead of scrolling a one-line input.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [input]);
+
+
+  async function sendText(text) {
+    setMessages((m) => [...m, { role: 'user', text }]);
+    setSending(true);
+    try {
+      const res = await api.sendChatMessage(sessionId.current, text, conversationId);
+      setMessages((m) => [
+        ...m,
+        { role: 'assistant', text: res.reply, result: res.result || null, suggestions: extractSuggestions(res) },
+      ]);
+
+      // The server opens a thread on the first saved turn and echoes its id.
+      if (res.conversationId && res.conversationId !== conversationId) {
+        setConversationId(res.conversationId);
+      }
+      if (res.conversationId) refreshConversations();
+    } catch (err) {
+      setMessages((m) => [...m, { role: 'assistant', text: `Something went wrong: ${err.message}`, error: true }]);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function startNewChat() {
+    setMessages([WELCOME]);
+    setConversationId(null);
+    setInput('');
+    // A fresh session id clears server-side slot filling too, so the new chat
+    // does not inherit a half-answered question from the previous one.
+    sessionId.current = newSessionId();
+    setSidebarOpen(false);
+  }
+
+  async function openConversation(id) {
+    setSidebarOpen(false);
+    if (id === conversationId) return;
+    setSending(true);
+    try {
+      const { messages: saved } = await api.getConversation(id);
+      setMessages(saved.length ? saved : [WELCOME]);
+      setConversationId(id);
+      sessionId.current = newSessionId();
+    } catch (err) {
+      setMessages([{ role: 'assistant', text: `Could not open that chat: ${err.message}`, error: true }]);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function deleteConversation(id) {
+    try {
+      await api.deleteConversation(id);
+      setConversations((list) => list.filter((c) => c.id !== id));
+      if (id === conversationId) startNewChat();
+    } catch {
+      /* leave the row in place if the delete failed */
+    }
+  }
+
+  async function handleSend(e) {
+    e.preventDefault();
+    const text = input.trim();
+    if (!text || sending) return;
+    setInput('');
+    await sendText(text);
+  }
+
+  function handleKeyDown(e) {
+    // Enter sends, Shift+Enter makes a new line.
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend(e);
+    }
+  }
+
+  function pickSuggestion(item) {
+    const value = item.herb_name || item.drug_name;
+    sendText(value);
+  }
+
+  return (
+    <div className="chat-shell">
+      <ChatSidebar
+        open={sidebarOpen}
+        conversations={conversations}
+        activeId={conversationId}
+        loading={historyLoading}
+        isGuest={isGuest}
+        onSelect={openConversation}
+        onNew={startNewChat}
+        onDelete={deleteConversation}
+        onClose={() => setSidebarOpen(false)}
+        onSignIn={() => setAuthOpen(true)}
+      />
+
+      <AuthDialog
+        open={authOpen}
+        initialMode="signup"
+        onClose={() => setAuthOpen(false)}
+      />
+
+      <div className="chat">
+        <div className="chat__toolbar">
+          <div className="chat__toolbar-main">
+            <button
+              type="button"
+              className="chat__menu-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Show chat history"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <span
+              className="chat__avatar chat__avatar--brand"
+              aria-hidden="true"
+            >
+              🌿
+            </span>
+            <h2>Ask HerbSafe</h2>
+
+           </div>
+          <span className="chat__hint">
+            <span className="chat__hint-dot" aria-hidden="true" />
+            {isGuest ? "Not saved" : "Saving to your account"}
+          </span>
+        </div>
+
+        <div className="chat__thread" ref={scrollRef}>
+          {/* Suggestions live inside the thread so they scroll away with the
+            conversation instead of permanently occupying vertical space. */}
+          {messages.length === 1 && (
+            <div className="chat__prompts">
+              {QUICK_PROMPTS.map((prompt, i) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => sendText(prompt)}
+                  disabled={sending}
+                  style={{ "--i": i }}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {messages.map((m, i) => (
+            <div key={i} className={`chat__row chat__row--${m.role}`}>
+              <span
+                className={`chat__avatar chat__avatar--${m.role}`}
+                aria-hidden="true"
+              >
+                {m.role === "assistant" ? "🌿" : "🙂"}
+              </span>
+              <div
+                className={`chat__bubble chat__bubble--${m.role}${m.error ? " is-error" : ""}`}
+              >
+                <span className="chat__bubble-role">
+                  {m.role === "assistant" ? "HerbSafe" : "You"}
+                </span>
+                <p>{m.text}</p>
+
+                {m.result && (
+                  <div className="chat__result">
+                    <InteractionResultCard result={m.result} />
+                  </div>
+                )}
+
+                {m.suggestions && m.suggestions.length > 0 && (
+                  <div className="chat__suggestions">
+                    {m.suggestions.map((s, si) => (
+                      <button
+                        key={s.herb_id || s.drug_id}
+                        onClick={() => pickSuggestion(s)}
+                        style={{ "--i": si }}
+                      >
+                        {s.herb_name || s.drug_name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {sending && (
+            <div className="chat__row chat__row--assistant">
+              <span
+                className="chat__avatar chat__avatar--assistant"
+                aria-hidden="true"
+              >
+                🌿
+              </span>
+              <div className="chat__bubble chat__bubble--assistant chat__bubble--typing">
+                <span className="chat__bubble-role">HerbSafe</span>
+                <span className="chat__dots" aria-label="HerbSafe is typing">
+                  <i /> <i /> <i />
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="chat__composer">
+          <form className="chat__input" onSubmit={handleSend}>
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              placeholder="Ask about a herb and a medication…"
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={sending}
+              aria-label="Your message"
+            />
+            <button
+              type="submit"
+              disabled={sending || !input.trim()}
+              aria-label="Send message"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" />
+              </svg>
+            </button>
+          </form>
+          <p className="chat__disclaimer">
+            Demo dataset for educational purposes &middot; not a substitute for
+            professional medical advice
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
