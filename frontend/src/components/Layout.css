@@ -184,6 +184,42 @@
 
 /* --------------------------------------------------------- theme toggle */
 
+/* =====================================================
+   Language Toggle
+===================================================== */
+
+.layout__language-toggle{
+  display:flex;
+  align-items:center;
+  background:var(--surface-sunken);
+  border:1px solid var(--border-soft);
+  border-radius:999px;
+  padding:3px;
+  gap:3px;
+}
+
+.layout__language-toggle button{
+  border:none;
+  background:transparent;
+  color:var(--ink-soft);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.layout__language-toggle button:hover{
+  color:var(--primary);
+}
+
+.layout__language-toggle button.active{
+  background:var(--primary);
+  color:var(--on-primary);
+  box-shadow:var(--shadow-primary);
+}
+
 .layout__theme {
   display: grid;
   place-items: center;
