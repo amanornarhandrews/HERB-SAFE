@@ -45,7 +45,8 @@ function ResultSkeleton() {
   );
 }
 
-export default function Home() {
+// export default function Home() {
+export default function Home({ language }) {
   const { user } = useAuth();
   const [herb, setHerb] = useState(null);
   const [drug, setDrug] = useState(null);

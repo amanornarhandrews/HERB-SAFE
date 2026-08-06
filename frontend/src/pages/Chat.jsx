@@ -29,7 +29,9 @@ function extractSuggestions(res) {
 const newSessionId = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s-${Date.now()}`;
 
-export default function Chat() {
+// export default function Chat() {
+
+export default function Chat({ language }) {
   const { user, isGuest } = useAuth();
   const [messages, setMessages] = useState([WELCOME]);
   const [input, setInput] = useState('');
@@ -86,7 +88,14 @@ export default function Chat() {
     setMessages((m) => [...m, { role: 'user', text }]);
     setSending(true);
     try {
-      const res = await api.sendChatMessage(sessionId.current, text, conversationId);
+      // const res = await api.sendChatMessage(sessionId.current, text, conversationId);
+
+      const res = await api.sendChatMessage(
+        sessionId.current,
+        text,
+        conversationId,
+        language,
+      );
       setMessages((m) => [
         ...m,
         { role: 'assistant', text: res.reply, result: res.result || null, suggestions: extractSuggestions(res) },

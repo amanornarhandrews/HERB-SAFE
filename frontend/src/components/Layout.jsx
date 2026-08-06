@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+// import { useTheme } from '../hooks/useTheme';
+
 import { useTheme } from '../hooks/useTheme';
+import { useLanguage } from '../context/LanguageContext';
 import BackendStatus from './BackendStatus';
 import AccountMenu from './AccountMenu';
 import './Layout.css';
@@ -27,10 +30,12 @@ function MoonIcon() {
   );
 }
 
-// export default function Layout() {
-export default function Layout({ language, setLanguage }){
+export default function Layout() {
+// export default function Layout({ language, setLanguage }){
   const location = useLocation();
+  // const { theme, toggleTheme } = useTheme();
   const { theme, toggleTheme } = useTheme();
+const { language, setLanguage } = useLanguage();
   const navRef = useRef(null);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
 
