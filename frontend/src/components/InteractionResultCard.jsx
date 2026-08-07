@@ -1,111 +1,262 @@
-import SeverityGauge from './SeverityGauge';
-import './InteractionResultCard.css';
+import SeverityGauge from "./SeverityGauge";
+import "./InteractionResultCard.css";
 
-// Maps a severity id to the accent used for the card's rail, chips and glow.
+// Maps severity IDs to card styling
 const SEVERITY_TONE = {
-  S001: 'low',
-  S002: 'moderate',
-  S003: 'high',
-  S004: 'contra',
-  S005: 'unknown',
+  S001: "low",
+  S002: "moderate",
+  S003: "high",
+  S004: "contra",
+  S005: "unknown",
 };
 
-export default function InteractionResultCard({ result }) {
+const EVIDENCE_LABELS = {
+  "limited-data": {
+    en: "Limited data",
+    tw: "Adanse kakraa na ɛwɔ hɔ",
+  },
+
+  "emerging-evidence": {
+    en: "Emerging evidence",
+    tw: "Adanse foforo a ɛreba",
+  },
+
+  "traditional-use-caution": {
+    en: "Traditional-use caution",
+    tw: "Kɔkɔbɔ a egyina amammerɛ so",
+  },
+
+  "well-documented": {
+    en: "Well documented",
+    tw: "Wɔakyerɛw ho adanse yiye",
+  },
+};
+
+export default function InteractionResultCard({ result, language }) {
   if (!result) return null;
 
-  if (result.status === 'NOT_FOUND') {
+
+  // NOT FOUND
+  if (result.status === "NOT_FOUND") {
     return (
-      <div className="result-card result-card--neutral">
-        <span className="result-card__glyph" aria-hidden="true">?</span>
+      <article className="result-card result-card--unknown">
         <p>{result.message}</p>
-      </div>
+      </article>
     );
   }
 
-  if (result.status === 'NO_INTERACTION_FOUND') {
+  // NO INTERACTION FOUND
+  if (result.status === "NO_INTERACTION_FOUND") {
     return (
-      <div className="result-card result-card--neutral result-card--clear">
-        <span className="result-card__glyph" aria-hidden="true">✓</span>
-        <div>
-          <h3>
-            {result.herb.herb_name} <span className="result-card__plus">+</span> {result.drug.drug_name}
-          </h3>
-          <p className="result-card__status">No documented interaction found</p>
-          <p className="result-card__note">{result.message}</p>
+      <article className="result-card result-card--low">
+        <div className="result-card__header">
+          <div>
+            <p className="result-card__eyebrow">
+              {language === "tw"
+                ? "Wɔanhu nkitahodi"
+                : "No documented interaction found"}
+            </p>
+
+            <h3>
+              {result.herb.herb_name}
+              <span className="result-card__plus"> + </span>
+              {result.drug.drug_name}
+            </h3>
+          </div>
         </div>
-      </div>
+
+        {/* <div className="result-card__summary">{result.message}</div> */}
+        <div className="result-card__summary">
+  {language === "tw"
+    ? "Wɔanhu nkitahodi bi a wɔakyerɛw ato hɔ. Eyi nkyerɛ sɛ saa nkabom yi yɛ ahobammɔ koraa. Yɛsrɛ wo bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo."
+    : result.message}
+</div>
+      </article>
     );
   }
 
   const { herb, drug, interaction } = result;
+
   const { severity, reference } = interaction;
-  // Unknown ids fall back to the neutral tone, never to "low".
-  const tone = SEVERITY_TONE[severity.id] || 'unknown';
+
+  const tone = SEVERITY_TONE[severity.id] || "unknown";
+
+  console.log("SUMMARY DATA:", {
+    uiDisplay: interaction.uiDisplay,
+    uiDisplayTw: interaction.uiDisplayTw,
+    raw_ui_display: interaction.ui_display,
+    raw_ui_display_tw: interaction.ui_display_tw,
+  });
 
   return (
     <article className={`result-card result-card--${tone}`}>
-      <span className="result-card__rail" aria-hidden="true" />
-
+      {/* HEADER */}
       <div className="result-card__header hs-stagger">
-        <div style={{ '--i': 0 }}>
+        <div style={{ "--i": 0 }}>
           <p className="result-card__eyebrow">
-            {tone === 'unknown' ? 'Evidence unclear' : 'Interaction found'}
+            {tone === "unknown"
+              ? language === "tw"
+                ? "Adanse no nni mu pefee"
+                : "Evidence unclear"
+              : language === "tw"
+                ? "Wohu nkitahodi"
+                : "Interaction found"}
           </p>
+
           <h3>
-            {herb.herb_name} <span className="result-card__plus">+</span> {drug.drug_name}
+            {herb.herb_name}
+
+            <span className="result-card__plus"> + </span>
+
+            {drug.drug_name}
           </h3>
+
           <p className="result-card__sub">
-            {herb.local_name ? `${herb.local_name} · ` : ''}
+            {herb.local_name && `${herb.local_name} · `}
+
             {drug.generic_name}
           </p>
         </div>
-        <div style={{ '--i': 1 }}>
-          <SeverityGauge severityId={severity.id} severityName={severity.uiDisplay} size="sm" />
+
+        <div style={{ "--i": 1 }}>
+          <SeverityGauge
+            severityId={severity.id}
+            severityName={
+              language === "tw"
+                ? severity.ui_display_tw || severity.ui_display
+                : severity.ui_display
+            }
+            size="sm"
+          />
         </div>
       </div>
 
+      {/* SUMMARY */}
+      {(interaction.uiDisplay || interaction.ui_display) && (
+        <div className="result-card__summary hs-stagger">
+          {language === "tw"
+            ? interaction.uiDisplayTw ||
+              interaction.ui_display_tw ||
+              "Wɔnhu nkyerɛkyerɛmu bi."
+            : interaction.uiDisplay ||
+              interaction.ui_display ||
+              "No summary available."}
+        </div>
+      )}
+
+      {/* META */}
       <div className="result-card__meta hs-stagger">
-        <span className="result-card__chip" style={{ '--i': 2 }}>
-          Evidence: {interaction.evidenceLevel || 'Not stated'}
-        </span>
-        {interaction.mechanism && (
-          <span className="result-card__chip" style={{ '--i': 3 }}>
-            Mechanism documented
-          </span>
-        )}
-        {severity.guidance && (
-          <span className="result-card__chip result-card__chip--tone" style={{ '--i': 4 }}>
-            {severity.guidance}
-          </span>
-        )}
-      </div>
+        <span className="result-card__chip" style={{ "--i": 2 }}>
+          {language === "tw" ? "Adanse: " : "Evidence: "}
 
-      <dl className="result-card__body hs-stagger">
-        <div className="result-card__row" style={{ '--i': 5 }}>
-          <dt>Effect</dt>
-          <dd>{interaction.effect}</dd>
-        </div>
+          {/* {interaction.evidenceLevel || "Not stated"} */}
+          {interaction.evidenceLevel
+            ? language === "tw"
+              ? EVIDENCE_LABELS[interaction.evidenceLevel]?.tw ||
+                interaction.evidenceLevel
+              : EVIDENCE_LABELS[interaction.evidenceLevel]?.en ||
+                interaction.evidenceLevel
+            : language === "tw"
+              ? "Wɔankyerɛ"
+              : "Not stated"}
+        </span>
+
         {interaction.mechanism && (
-          <div className="result-card__row" style={{ '--i': 6 }}>
-            <dt>Mechanism</dt>
-            <dd>{interaction.mechanism}</dd>
+          <span className="result-card__chip" style={{ "--i": 3 }}>
+            {language === "tw"
+              ? "Wɔakyerɛkyerɛ ɛkwan no mu"
+              : "Mechanism documented"}
+          </span>
+        )}
+
+        {/* {
+          interaction.guidance && (
+
+            <span
+              className="result-card__chip result-card__chip--tone"
+              style={{ '--i': 4 }}
+            >
+
+              {
+                language === "tw"
+                  ? interaction.guidanceTw || interaction.guidance
+                  : interaction.guidance
+              }
+
+            </span>
+
+          )
+        } */}
+
+        {interaction.guidance && (
+          <div className="result-card__guidance">
+            {language === "tw"
+              ? interaction.guidanceTw || interaction.guidance
+              : interaction.guidance}
           </div>
         )}
-        <div className="result-card__row" style={{ '--i': 7 }}>
-          <dt>Recommendation</dt>
-          <dd className="result-card__recommendation">{interaction.recommendation}</dd>
+      </div>
+
+      {/* DETAILS */}
+      <dl className="result-card__body hs-stagger">
+        {/* EFFECT */}
+
+        <div className="result-card__row">
+          <dt>{language === "tw" ? "Nkɛntɛnso" : "Effect"}</dt>
+
+          <dd>
+            {language === "tw"
+              ? interaction.effectTw || interaction.effect
+              : interaction.effect}
+          </dd>
+        </div>
+
+        {/* MECHANISM */}
+
+        {interaction.mechanism && (
+          <div className="result-card__row">
+            <dt>
+              {language === "tw" ? "Ɛkwan a ɛfa so yɛ adwuma" : "Mechanism"}
+            </dt>
+
+            <dd>
+              {language === "tw"
+                ? interaction.mechanismTw || interaction.mechanism
+                : interaction.mechanism}
+            </dd>
+          </div>
+        )}
+
+        {/* RECOMMENDATION */}
+
+        <div className="result-card__row">
+          <dt>{language === "tw" ? "Nyansahyɛ" : "Recommendation"}</dt>
+
+          <dd className="result-card__recommendation">
+            {language === "tw"
+              ? interaction.recommendationTw || interaction.recommendation
+              : interaction.recommendation}
+          </dd>
         </div>
       </dl>
+
+      {/* FOOTER */}
 
       <footer className="result-card__foot">
         {reference && (
           <p className="result-card__ref">
-            Source: {reference.title}
-            {reference.year ? ` (${reference.year})` : ''}
+            {language === "tw" ? "Fibea: " : "Source: "}
+
+            {reference.title}
+
+            {reference.year ? ` (${reference.year})` : ""}
           </p>
         )}
+
         <p className="result-card__disclaimer">
-          Demo dataset for educational purposes. Always confirm with a qualified healthcare professional.
+          {language === "tw"
+            ? "Eyi yɛ nhwɛso data ma adesua nkutoo. Bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo ansa na woayɛ gyinae."
+            : "Demo dataset for educational purposes. Always confirm with a qualified healthcare professional."}
         </p>
       </footer>
     </article>

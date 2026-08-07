@@ -78,15 +78,36 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
   }
 
   // Rule 2 - Interaction Found (search Interaction table using herbID/drugID)
+  // const { rows } = await db.query(
+  //   `SELECT i.*, s.severity_name, s.severity_rank, s.icon, s.ui_display, s.ui_display_tw,
+  //           r.title AS reference_title, r.year AS reference_year
+  //    FROM interaction i
+  //    JOIN severity s ON i.severity_id = s.severity_id
+  //    LEFT JOIN reference r ON i.reference_id = r.reference_id
+  //    WHERE i.herb_id = $1 AND i.drug_id = $2`,
+  //   [herb.herb_id, drug.drug_id]
+  // );
+
   const { rows } = await db.query(
-    `SELECT i.*, s.severity_name, s.severity_rank, s.icon, s.ui_display, s.ui_display_tw,
-            r.title AS reference_title, r.year AS reference_year
-     FROM interaction i
-     JOIN severity s ON i.severity_id = s.severity_id
-     LEFT JOIN reference r ON i.reference_id = r.reference_id
-     WHERE i.herb_id = $1 AND i.drug_id = $2`,
-    [herb.herb_id, drug.drug_id]
-  );
+`SELECT 
+    i.*,
+
+    s.severity_name,
+    s.severity_rank,
+    s.icon,
+
+    s.ui_display AS severity_ui_display,
+    s.ui_display_tw AS severity_ui_display_tw,
+
+    r.title AS reference_title,
+    r.year AS reference_year
+
+ FROM interaction i
+ JOIN severity s ON i.severity_id = s.severity_id
+ LEFT JOIN reference r ON i.reference_id = r.reference_id
+ WHERE i.herb_id = $1 AND i.drug_id = $2`,
+[herb.herb_id, drug.drug_id]
+);
 
   if (rows.length === 0) {
     // Rule 3 - No Interaction Found
@@ -114,23 +135,56 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
     status: 'INTERACTION_FOUND',
     herb,
     drug,
+    // interaction: {
+    //   interactionId: record.interaction_id,
+    //   effect: record.effect,
+    //   effectTw: record.effect_tw,
+    //   mechanism: record.mechanism,
+    //   recommendation: record.recommendation,
+    //   recommendationTw: record.recommendation_tw,
+    //   evidenceLevel: record.evidence_level,
+
     interaction: {
-      interactionId: record.interaction_id,
-      effect: record.effect,
-      effectTw: record.effect_tw,
-      mechanism: record.mechanism,
-      recommendation: record.recommendation,
-      recommendationTw: record.recommendation_tw,
-      evidenceLevel: record.evidence_level,
+    interactionId: record.interaction_id,
+
+    effect: record.effect,
+    effectTw: record.effect_tw,
+
+    mechanism: record.mechanism,
+    mechanismTw: record.mechanism_tw,
+
+    recommendation: record.recommendation,
+    recommendationTw: record.recommendation_tw,
+
+    uiDisplay: record.ui_display,
+    uiDisplayTw: record.ui_display_tw,
+
+    guidance: record.guidance,
+    guidanceTw: record.guidance_tw,
+
+    evidenceLevel: record.evidence_level,
+
+      // severity: {
+      //   id: record.severity_id,
+      //   name: record.severity_name,
+      //   rank: record.severity_rank,
+      //   icon: record.icon,
+      //   uiDisplay: record.ui_display,
+      //   uiDisplayTw: record.ui_display_tw,
+      //   guidance: severityGuidance[record.severity_name] || '',
+      // },
+
       severity: {
-        id: record.severity_id,
-        name: record.severity_name,
-        rank: record.severity_rank,
-        icon: record.icon,
-        uiDisplay: record.ui_display,
-        uiDisplayTw: record.ui_display_tw,
-        guidance: severityGuidance[record.severity_name] || '',
-      },
+    id: record.severity_id,
+    name: record.severity_name,
+    rank: record.severity_rank,
+    icon: record.icon,
+
+    uiDisplay: record.severity_ui_display,
+    uiDisplayTw: record.severity_ui_display_tw,
+
+    guidance: severityGuidance[record.severity_name] || '',
+},
       reference: record.reference_id
         ? { id: record.reference_id, title: record.reference_title, year: record.reference_year }
         : null,

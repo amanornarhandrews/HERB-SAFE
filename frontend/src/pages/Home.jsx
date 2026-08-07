@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AutocompleteInput from '../components/AutocompleteInput';
 import InteractionResultCard from '../components/InteractionResultCard';
+// import { useAuth } from '../context/AuthContext';
+
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import './Home.css';
 
@@ -45,9 +48,18 @@ function ResultSkeleton() {
   );
 }
 
+
+export default function Home() {
 // export default function Home() {
-export default function Home({ language }) {
+// export default function Home({ language }) {
+
+
+  // const { user } = useAuth();
   const { user } = useAuth();
+  const { language } = useLanguage();
+
+  console.log("Current language:", language);
+
   const [herb, setHerb] = useState(null);
   const [drug, setDrug] = useState(null);
   const [result, setResult] = useState(null);
@@ -234,7 +246,12 @@ export default function Home({ language }) {
       <section className="home__result" ref={resultRef} aria-live="polite">
         {loading && <ResultSkeleton />}
 
-        {!loading && result && <InteractionResultCard result={result} />}
+        {!loading && result && (
+          <InteractionResultCard
+            result={result}
+            language={language}
+          />
+        )}
 
         {/* Empty state doubles as onboarding: real combinations to try. */}
         {!loading && !result && (
