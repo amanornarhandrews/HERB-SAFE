@@ -67,10 +67,10 @@ export default function InteractionResultCard({ result, language }) {
 
         {/* <div className="result-card__summary">{result.message}</div> */}
         <div className="result-card__summary">
-  {language === "tw"
-    ? "Wɔanhu nkitahodi bi a wɔakyerɛw ato hɔ. Eyi nkyerɛ sɛ saa nkabom yi yɛ ahobammɔ koraa. Yɛsrɛ wo bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo."
-    : result.message}
-</div>
+          {language === "tw"
+            ? "Wɔanhu nkitahodi bi a wɔakyerɛw ato hɔ. Eyi nkyerɛ sɛ saa nkabom yi yɛ ahobammɔ koraa. Yɛsrɛ wo bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo."
+            : result.message}
+        </div>
       </article>
     );
   }
@@ -88,6 +88,9 @@ export default function InteractionResultCard({ result, language }) {
     raw_ui_display_tw: interaction.ui_display_tw,
   });
 
+
+  console.log("Card language:", language);
+  console.log("Result:", result);
   return (
     <article className={`result-card result-card--${tone}`}>
       {/* HEADER */}
@@ -136,11 +139,11 @@ export default function InteractionResultCard({ result, language }) {
         <div className="result-card__summary hs-stagger">
           {language === "tw"
             ? interaction.uiDisplayTw ||
-              interaction.ui_display_tw ||
-              "Wɔnhu nkyerɛkyerɛmu bi."
+            interaction.ui_display_tw ||
+            "Wɔnhu nkyerɛkyerɛmu bi."
             : interaction.uiDisplay ||
-              interaction.ui_display ||
-              "No summary available."}
+            interaction.ui_display ||
+            "No summary available."}
         </div>
       )}
 
@@ -153,9 +156,9 @@ export default function InteractionResultCard({ result, language }) {
           {interaction.evidenceLevel
             ? language === "tw"
               ? EVIDENCE_LABELS[interaction.evidenceLevel]?.tw ||
-                interaction.evidenceLevel
+              interaction.evidenceLevel
               : EVIDENCE_LABELS[interaction.evidenceLevel]?.en ||
-                interaction.evidenceLevel
+              interaction.evidenceLevel
             : language === "tw"
               ? "Wɔankyerɛ"
               : "Not stated"}
@@ -169,24 +172,6 @@ export default function InteractionResultCard({ result, language }) {
           </span>
         )}
 
-        {/* {
-          interaction.guidance && (
-
-            <span
-              className="result-card__chip result-card__chip--tone"
-              style={{ '--i': 4 }}
-            >
-
-              {
-                language === "tw"
-                  ? interaction.guidanceTw || interaction.guidance
-                  : interaction.guidance
-              }
-
-            </span>
-
-          )
-        } */}
 
         {interaction.guidance && (
           <div className="result-card__guidance">
@@ -243,21 +228,68 @@ export default function InteractionResultCard({ result, language }) {
       {/* FOOTER */}
 
       <footer className="result-card__foot">
-        {reference && (
-          <p className="result-card__ref">
-            {language === "tw" ? "Fibea: " : "Source: "}
 
-            {reference.title}
+       {reference && (
+  <div className="result-card__reference">
 
-            {reference.year ? ` (${reference.year})` : ""}
-          </p>
-        )}
+    <p>
+      <strong>
+        {language === "tw" ? "Fibea:" : "Source:"}
+      </strong>{" "}
+      {reference.title}
+
+      {reference.year ? ` (${reference.year})` : ""}
+    </p>
+
+
+    <p>
+      <strong>
+        {language === "tw" ? "Ahyehyɛdeɛ:" : "Organization:"}
+      </strong>{" "}
+      {reference.organization || "Not specified"}
+    </p>
+
+
+    <p>
+      <strong>
+        {language === "tw" ? "Fibea su:" : "Source type:"}
+      </strong>{" "}
+      {reference.source_type || "Not specified"}
+    </p>
+
+
+    <p>
+      <strong>
+        {language === "tw" ? "Afe:" : "Year:"}
+      </strong>{" "}
+      {reference.year || "Not specified"}
+    </p>
+
+
+    {reference.reference_url && (
+      <p>
+        <strong>
+          {language === "tw" ? "Link:" : "URL:"}
+        </strong>{" "}
+        <a
+          href={reference.reference_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {language === "tw" ? "Hwɛ fibea" : "View source"}
+        </a>
+      </p>
+    )}
+
+  </div>
+)}
 
         <p className="result-card__disclaimer">
           {language === "tw"
             ? "Eyi yɛ nhwɛso data ma adesua nkutoo. Bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo ansa na woayɛ gyinae."
             : "Demo dataset for educational purposes. Always confirm with a qualified healthcare professional."}
         </p>
+
       </footer>
     </article>
   );

@@ -79,7 +79,24 @@ function getSession(sessionId) {
 
 // POST /api/chat  { sessionId, message, conversationId? }
 router.post('/', optionalAuth, async (req, res) => {
-  const { sessionId = 'default', message, conversationId: requestedConversationId } = req.body;
+  // const { sessionId = 'default', message, conversationId: requestedConversationId } = req.body;
+
+//   const { 
+//   sessionId = 'default', 
+//   message, 
+//   conversationId: requestedConversationId,
+//   language
+// } = req.body;
+
+
+const {
+ sessionId = 'default',
+ message,
+ conversationId: requestedConversationId,
+ language = 'en'
+} = req.body;
+
+
   if (!message || !message.trim()) {
     return res.status(400).json({ error: 'message is required.' });
   }
@@ -111,8 +128,15 @@ router.post('/', optionalAuth, async (req, res) => {
 
   try {
     // Core Function 1/2: NLU + slot-filling (merges with any herb/drug already known this session)
-    const extracted = await ai.extractQuery(message, session.slots);
+    // const extracted = await ai.extractQuery(message, session.slots);
+    
+    const extracted = await ai.extractQuery(
+  message,
+  session.slots,
+  language
+);
     session.slots = { herbName: extracted.herbName, drugName: extracted.drugName };
+    extracted.language = language || 'en';
     session.updatedAt = Date.now();
 
 

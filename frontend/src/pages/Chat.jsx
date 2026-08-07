@@ -1,15 +1,29 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import ReactMarkdown from 'react-markdown';
 import InteractionResultCard from '../components/InteractionResultCard';
 import ChatSidebar from '../components/ChatSidebar';
 import AuthDialog from '../components/AuthDialog';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import './Chat.css';
+import { useLanguage } from '../context/LanguageContext';
 
-const WELCOME = {
-  role: 'assistant',
-  text: "Hi, I'm the HerbSafe assistant. Ask me things like \"Can I take Moringa with Metformin?\" or \"What is Ginger used for?\" You can also write in Twi.",
-};
+
+// const WELCOME = {
+//   role: 'assistant',
+//   text: "Hi, I'm the HerbSafe assistant. Ask me things like \"Can I take Moringa with Metformin?\" or \"What is Ginger used for?\" You can also write in Twi.",
+// };
+
+const WELCOME = (language = "en") => ({
+ role:"assistant",
+ text:
+ language === "tw"
+ ?
+ "Akyia! Me ne HerbSafe boafo. Mebetumi aboa wo ahwɛ nkitahodi a ɛda nnuru ne nnuru a wɔyɛ fi afifide mu ntam."
+ :
+ "Hi, I'm the HerbSafe assistant. Ask me about herb-drug interactions or herbal medicines."
+});
+
 
 const QUICK_PROMPTS = [
   'Can I take Moringa with Metformin?',
@@ -31,9 +45,13 @@ const newSessionId = () =>
 
 // export default function Chat() {
 
-export default function Chat({ language }) {
+// export default function Chat({ language }) {
+export default function Chat() {
   const { user, isGuest } = useAuth();
-  const [messages, setMessages] = useState([WELCOME]);
+  const { language } = useLanguage();
+
+  // const [messages, setMessages] = useState([WELCOME]);
+  const [messages,setMessages] = useState([WELCOME(language)]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -114,7 +132,8 @@ export default function Chat({ language }) {
   }
 
   function startNewChat() {
-    setMessages([WELCOME]);
+    // setMessages([WELCOME]);
+    setMessages([WELCOME(language)]);
     setConversationId(null);
     setInput('');
     // A fresh session id clears server-side slot filling too, so the new chat
@@ -169,6 +188,8 @@ export default function Chat({ language }) {
     const value = item.herb_name || item.drug_name;
     sendText(value);
   }
+
+  console.log("Chat language:", language);
 
   return (
     <div className="chat-shell">
@@ -260,13 +281,31 @@ export default function Chat({ language }) {
                 <span className="chat__bubble-role">
                   {m.role === "assistant" ? "HerbSafe" : "You"}
                 </span>
-                <p>{m.text}</p>
+                {/* <p>{m.text}</p> */}
 
-                {m.result && (
+                <div className="chat__markdown">
+  <ReactMarkdown>
+    {m.text}
+  </ReactMarkdown>
+</div>
+
+                {/* {m.result && (
                   <div className="chat__result">
                     <InteractionResultCard result={m.result} />
                   </div>
-                )}
+                )} */}
+
+
+              {m.result && (
+              <div className="chat__result">
+                <InteractionResultCard
+                  result={m.result}
+                  language={language}
+                />
+              </div>
+            )}
+
+
 
                 {m.suggestions && m.suggestions.length > 0 && (
                   <div className="chat__suggestions">

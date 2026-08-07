@@ -187,8 +187,24 @@ export const api = {
 
   // sessionId groups multi-turn slot-filling server-side (see backend routes/chat.js).
   // conversationId is only meaningful when signed in; it threads saved history.
-  sendChatMessage: (sessionId, message, conversationId) =>
-    request('/chat', { method: 'POST', body: JSON.stringify({ sessionId, message, conversationId }) }),
+  // sendChatMessage: (sessionId, message, conversationId) =>
+  //   request('/chat', { method: 'POST', body: JSON.stringify({ sessionId, message, conversationId }) }),
+
+sendChatMessage: (
+  sessionId,
+  message,
+  conversationId,
+  language
+) =>
+request('/chat', {
+  method: 'POST',
+  body: JSON.stringify({
+    sessionId,
+    message,
+    conversationId,
+    language,
+  }),
+}),
 
   // -------------------------------------------------------------- accounts
   register: (email, password, displayName) =>

@@ -1,4 +1,4 @@
-const db = require('./db');
+const db = require("./db");
 
 /**
  * Rule-Based Interaction Engine
@@ -13,7 +13,7 @@ const db = require('./db');
 async function findHerbByIdentifier(identifier) {
   const { rows } = await db.query(
     `SELECT * FROM herb WHERE herb_id = $1 OR LOWER(herb_name) = LOWER($1) OR LOWER(local_name) = LOWER($1)`,
-    [identifier]
+    [identifier],
   );
   return rows[0] || null;
 }
@@ -21,7 +21,7 @@ async function findHerbByIdentifier(identifier) {
 async function findDrugByIdentifier(identifier) {
   const { rows } = await db.query(
     `SELECT * FROM drug WHERE drug_id = $1 OR LOWER(drug_name) = LOWER($1) OR LOWER(generic_name) = LOWER($1)`,
-    [identifier]
+    [identifier],
   );
   return rows[0] || null;
 }
@@ -37,7 +37,7 @@ async function suggestHerbs(identifier, limit = 3) {
         OR herb_name ILIKE $1 || '%' OR local_name ILIKE $1 || '%'
      ORDER BY score DESC NULLS LAST, herb_name
      LIMIT $2`,
-    [identifier, limit]
+    [identifier, limit],
   );
   return rows;
 }
@@ -51,7 +51,7 @@ async function suggestDrugs(identifier, limit = 3) {
         OR drug_name ILIKE $1 || '%' OR generic_name ILIKE $1 || '%'
      ORDER BY score DESC NULLS LAST, drug_name
      LIMIT $2`,
-    [identifier, limit]
+    [identifier, limit],
   );
   return rows;
 }
@@ -67,8 +67,8 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
 
   if (!herb || !drug) {
     const result = {
-      status: 'NOT_FOUND',
-      message: 'The selected herb or drug could not be found in the database.',
+      status: "NOT_FOUND",
+      message: "The selected herb or drug could not be found in the database.",
       herb: herb || null,
       drug: drug || null,
     };
@@ -77,19 +77,8 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
     return result;
   }
 
-  // Rule 2 - Interaction Found (search Interaction table using herbID/drugID)
-  // const { rows } = await db.query(
-  //   `SELECT i.*, s.severity_name, s.severity_rank, s.icon, s.ui_display, s.ui_display_tw,
-  //           r.title AS reference_title, r.year AS reference_year
-  //    FROM interaction i
-  //    JOIN severity s ON i.severity_id = s.severity_id
-  //    LEFT JOIN reference r ON i.reference_id = r.reference_id
-  //    WHERE i.herb_id = $1 AND i.drug_id = $2`,
-  //   [herb.herb_id, drug.drug_id]
-  // );
-
   const { rows } = await db.query(
-`SELECT 
+    `SELECT 
     i.*,
 
     s.severity_name,
@@ -100,20 +89,25 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
     s.ui_display_tw AS severity_ui_display_tw,
 
     r.title AS reference_title,
-    r.year AS reference_year
+r.organization AS reference_organization,
+r.source_type AS reference_source_type,
+r.year AS reference_year,
+r.reference_url AS reference_url
+
 
  FROM interaction i
  JOIN severity s ON i.severity_id = s.severity_id
  LEFT JOIN reference r ON i.reference_id = r.reference_id
  WHERE i.herb_id = $1 AND i.drug_id = $2`,
-[herb.herb_id, drug.drug_id]
-);
+    [herb.herb_id, drug.drug_id],
+  );
 
   if (rows.length === 0) {
     // Rule 3 - No Interaction Found
     return {
-      status: 'NO_INTERACTION_FOUND',
-      message: 'No documented interaction was found. This does not necessarily mean the combination is completely safe. Please consult a qualified healthcare professional.',
+      status: "NO_INTERACTION_FOUND",
+      message:
+        "No documented interaction was found. This does not necessarily mean the combination is completely safe. Please consult a qualified healthcare professional.",
       herb,
       drug,
     };
@@ -123,16 +117,18 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
 
   // Rule 4 - Severity Evaluation (guidance text keyed by severity)
   const severityGuidance = {
-    Low: 'Low risk. General precautions apply; monitor as advised.',
-    Moderate: 'Use with caution. Monitoring is recommended.',
-    High: 'High risk. Consultation with a healthcare professional is advised before use.',
-    Contraindicated: 'Critical warning: this herb and drug should not be used together.',
+    Low: "Low risk. General precautions apply; monitor as advised.",
+    Moderate: "Use with caution. Monitoring is recommended.",
+    High: "High risk. Consultation with a healthcare professional is advised before use.",
+    Contraindicated:
+      "Critical warning: this herb and drug should not be used together.",
     // Absence of evidence is not evidence of safety - say so explicitly.
-    'Insufficient Data': 'There is not enough published evidence to judge this combination. Treat it as unverified and consult a healthcare professional before combining.',
+    "Insufficient Data":
+      "There is not enough published evidence to judge this combination. Treat it as unverified and consult a healthcare professional before combining.",
   };
 
   return {
-    status: 'INTERACTION_FOUND',
+    status: "INTERACTION_FOUND",
     herb,
     drug,
     // interaction: {
@@ -145,24 +141,24 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
     //   evidenceLevel: record.evidence_level,
 
     interaction: {
-    interactionId: record.interaction_id,
+      interactionId: record.interaction_id,
 
-    effect: record.effect,
-    effectTw: record.effect_tw,
+      effect: record.effect,
+      effectTw: record.effect_tw,
 
-    mechanism: record.mechanism,
-    mechanismTw: record.mechanism_tw,
+      mechanism: record.mechanism,
+      mechanismTw: record.mechanism_tw,
 
-    recommendation: record.recommendation,
-    recommendationTw: record.recommendation_tw,
+      recommendation: record.recommendation,
+      recommendationTw: record.recommendation_tw,
 
-    uiDisplay: record.ui_display,
-    uiDisplayTw: record.ui_display_tw,
+      uiDisplay: record.ui_display,
+      uiDisplayTw: record.ui_display_tw,
 
-    guidance: record.guidance,
-    guidanceTw: record.guidance_tw,
+      guidance: record.guidance,
+      guidanceTw: record.guidance_tw,
 
-    evidenceLevel: record.evidence_level,
+      evidenceLevel: record.evidence_level,
 
       // severity: {
       //   id: record.severity_id,
@@ -175,19 +171,27 @@ async function checkInteraction(herbIdentifier, drugIdentifier) {
       // },
 
       severity: {
-    id: record.severity_id,
-    name: record.severity_name,
-    rank: record.severity_rank,
-    icon: record.icon,
+        id: record.severity_id,
+        name: record.severity_name,
+        rank: record.severity_rank,
+        icon: record.icon,
 
-    uiDisplay: record.severity_ui_display,
-    uiDisplayTw: record.severity_ui_display_tw,
+        uiDisplay: record.severity_ui_display,
+        uiDisplayTw: record.severity_ui_display_tw,
 
-    guidance: severityGuidance[record.severity_name] || '',
-},
-      reference: record.reference_id
-        ? { id: record.reference_id, title: record.reference_title, year: record.reference_year }
-        : null,
+        guidance: severityGuidance[record.severity_name] || "",
+      },
+
+ reference: record.reference_id
+? {
+    id: record.reference_id,
+    title: record.reference_title,
+    organization: record.reference_organization,
+    source_type: record.reference_source_type,
+    year: record.reference_year,
+    reference_url: record.reference_url
+}
+: null
     },
   };
 }

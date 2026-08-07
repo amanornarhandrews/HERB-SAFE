@@ -78,97 +78,87 @@ const severities = [
 
 
 const references = [
-  { 
-    reference_id: 'R001', 
-    title: 'Herb-Drug Interactions: A Systematic Review (general pharmacology literature)', 
-    organization: 'Scientific Literature Review',
-    source_type: 'Research Review',
-    year: 2023,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R002', 
-    title: 'WHO Traditional Medicine Strategy', 
-    organization: 'World Health Organization',
-    source_type: 'Guideline',
-    year: 2025,
-    reference_url: 'https://www.who.int/teams/integrated-health-services/traditional-complementary-and-integrative-medicine'
-  },
-
-  { 
-    reference_id: 'R003', 
-    title: 'Ghana FDA Herbal Medicines Safety Guidelines', 
-    organization: 'Ghana Food and Drugs Authority',
-    source_type: 'Safety Guideline',
-    year: 2024,
-    reference_url: 'https://fdaghana.gov.gh'
-  },
-
-  { 
-    reference_id: 'R004', 
-    title: 'Clinical review: coagulation-active herbs and anticoagulant/antiplatelet drugs', 
-    organization: 'Clinical Pharmacology Literature',
-    source_type: 'Clinical Review',
-    year: 2022,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R005', 
-    title: 'Review: antidiabetic herbs and glycaemic-control medication', 
-    organization: 'Pharmacology Literature',
-    source_type: 'Research Review',
-    year: 2021,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R006', 
-    title: 'Review: hypotensive herbs and antihypertensive medication', 
-    organization: 'Pharmacology Literature',
-    source_type: 'Research Review',
-    year: 2022,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R007', 
-    title: 'West African ethnobotanical / traditional-use pharmacology survey', 
-    organization: 'Ethnobotanical Research Literature',
-    source_type: 'Survey Review',
-    year: 2023,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R008', 
-    title: 'Case reports and pharmacovigilance data on serotonergic herb-drug combinations', 
-    organization: 'Pharmacovigilance Literature',
-    source_type: 'Case Report Review',
-    year: 2020,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R009', 
-    title: 'Cardioactive plant constituents and cardiac glycoside literature', 
-    organization: 'Cardiovascular Pharmacology Literature',
-    source_type: 'Research Review',
-    year: 2021,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
-
-  { 
-    reference_id: 'R010', 
-    title: 'Limited/preliminary data - no controlled human trials identified', 
-    organization: 'Evidence Assessment',
-    source_type: 'Evidence Note',
-    year: 2024,
-    reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
-  },
+{
+  reference_id: 'R001',
+  title: 'Herb-Drug Interactions: A Systematic Review (General Pharmacology Literature)',
+  organization: 'Scientific Literature Review',
+  source_type: 'Research Review',
+  year: 2023,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R002',
+  title: 'WHO Traditional Medicine Strategy',
+  organization: 'World Health Organization',
+  source_type: 'Guideline',
+  year: 2025,
+  reference_url: 'https://www.who.int/teams/integrated-health-services/traditional-complementary-and-integrative-medicine'
+},
+{
+  reference_id: 'R003',
+  title: 'Ghana FDA Herbal Medicines Safety Guidelines',
+  organization: 'Ghana Food and Drugs Authority',
+  source_type: 'Safety Guideline',
+  year: 2024,
+  reference_url: 'https://fdaghana.gov.gh'
+},
+{
+  reference_id: 'R004',
+  title: 'Clinical Review: Coagulation-Active Herbs and Anticoagulant/Antiplatelet Drugs',
+  organization: 'Clinical Pharmacology Literature',
+  source_type: 'Clinical Review',
+  year: 2022,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R005',
+  title: 'Review: Antidiabetic Herbs and Glycaemic-Control Medication',
+  organization: 'Pharmacology Literature',
+  source_type: 'Research Review',
+  year: 2021,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R006',
+  title: 'Review: Hypotensive Herbs and Antihypertensive Medication',
+  organization: 'Pharmacology Literature',
+  source_type: 'Research Review',
+  year: 2022,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R007',
+  title: 'West African Ethnobotanical and Traditional-Use Pharmacology Survey',
+  organization: 'Ethnobotanical Research Literature',
+  source_type: 'Survey Review',
+  year: 2023,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R008',
+  title: 'Case Reports and Pharmacovigilance Data on Serotonergic Herb-Drug Combinations',
+  organization: 'Pharmacovigilance Literature',
+  source_type: 'Case Report Review',
+  year: 2020,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R009',
+  title: 'Cardioactive Plant Constituents and Cardiac Glycoside Literature',
+  organization: 'Cardiovascular Pharmacology Literature',
+  source_type: 'Research Review',
+  year: 2021,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
+{
+  reference_id: 'R010',
+  title: 'Limited Preliminary Data - No Controlled Human Trials Identified',
+  organization: 'Evidence Assessment',
+  source_type: 'Evidence Note',
+  year: 2024,
+  reference_url: 'https://pubmed.ncbi.nlm.nih.gov/'
+},
 ];
-
 // 20 herbs commonly used/available in Ghana / West Africa
 const herbs = [
   { 
@@ -986,10 +976,28 @@ async function seed() {
     }
 
     for (const r of references) {
+
       await client.query(
-        `INSERT INTO reference (reference_id, title, year) VALUES ($1,$2,$3) ON CONFLICT (reference_id) DO NOTHING`,
-        [r.reference_id, r.title, r.year]
-      );
+  `INSERT INTO reference 
+  (
+    reference_id,
+    title,
+    organization,
+    source_type,
+    year,
+    reference_url
+  )
+  VALUES ($1,$2,$3,$4,$5,$6)
+  ON CONFLICT (reference_id) DO NOTHING`,
+  [
+    r.reference_id,
+    r.title,
+    r.organization,
+    r.source_type,
+    r.year,
+    r.reference_url
+  ]
+);
     }
 
     for (const h of herbs) {

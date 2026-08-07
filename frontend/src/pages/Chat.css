@@ -477,3 +477,24 @@
     gap: 4px;
   }
 }
+
+.chat__markdown p {
+  margin: 0 0 10px;
+}
+
+.chat__markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.chat__markdown strong {
+  font-weight: 700;
+}
+
+.chat__markdown ul,
+.chat__markdown ol {
+  padding-left: 20px;
+}
+
+.chat__markdown li {
+  margin-bottom: 4px;
+}

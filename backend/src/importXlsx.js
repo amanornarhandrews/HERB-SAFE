@@ -229,12 +229,21 @@ async function main() {
       const id = allocRef();
       refIdMap[r.referenceID] = id;
       stats.refsAdded++;
+      
       await client.query(
-        `INSERT INTO reference (reference_id, title, year, journal, url)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [id, clean(title), parseYear(r.year), clean(journalWithSpan(r['journal / type'], r.year)), clean(r.URL)]
-      );
-      dbRefs.push({ reference_id: id, title });
+  `INSERT INTO reference 
+   (reference_id, title, organization, source_type, year, reference_url)
+   VALUES ($1, $2, $3, $4, $5, $6)`,
+  [
+    id,
+    clean(title),
+    clean(r.organization || r['organization']),
+    clean(r['journal / type']),
+    parseYear(r.year),
+    clean(r.URL)
+  ]
+);
+
     }
 
     // -- interactions ------------------------------------------------------

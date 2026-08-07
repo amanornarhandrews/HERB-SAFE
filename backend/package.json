@@ -13,7 +13,7 @@
     "db:setup": "node src/setupDb.js",
     "db:seed": "node src/seed.js",
     "db:import": "node src/importXlsx.js",
-    "db:rebuild": "npm run db:setup && npm run db:seed && npm run db:import && npm run db:auth",
+    "db:rebuild": "npm run db:setup && npm run db:seed && npm run db:auth",
     "db:auth": "node src/setupAuthDb.js"
   },
   "dependencies": {
