@@ -1,6 +1,6 @@
 import './ChatSidebar.css';
 
-function groupByDay(conversations) {
+export function groupByDay(conversations) {
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
   const groups = { Today: [], Yesterday: [], 'Previous 7 days': [], Older: [] };

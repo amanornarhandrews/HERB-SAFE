@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import InteractionResultCard from '../components/InteractionResultCard';
 import ChatSidebar from '../components/ChatSidebar';
@@ -49,6 +50,8 @@ const newSessionId = () =>
 export default function Chat() {
   const { user, isGuest } = useAuth();
   const { language } = useLanguage();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // const [messages, setMessages] = useState([WELCOME]);
   const [messages,setMessages] = useState([WELCOME(language)]);
@@ -88,6 +91,20 @@ export default function Chat() {
     refreshConversations();
     if (!user) setConversationId(null);
   }, [user, refreshConversations]);
+
+  // MobileNavDrawer can't reach into this page's state directly, so a
+  // "New chat" / history tap there navigates here with router state instead;
+  // this just forwards that intent into the existing functions below.
+  useEffect(() => {
+    const state = location.state;
+    if (!state) return;
+    if (state.openConversationId) openConversation(state.openConversationId);
+    else if (state.newChat) startNewChat();
+    // Consume the intent once so it doesn't replay on a later re-render
+    // (e.g. a back/forward navigation landing on the same history entry).
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });

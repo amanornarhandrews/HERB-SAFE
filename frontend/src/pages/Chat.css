@@ -453,6 +453,12 @@
     display: none;
   }
 
+  /* ChatSidebar itself is hidden on mobile (see ChatSidebar.css) in favor
+     of MobileNavDrawer, so its trigger has nothing to open here. */
+  .chat__menu-btn {
+    display: none;
+  }
+
   .chat__thread {
     padding: 14px 12px;
     gap: 14px;

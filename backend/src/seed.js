@@ -1,4 +1,4 @@
-/**
+/*
  * HerbSafe seed data.
  *
  * IMPORTANT (read before demo/defense):
@@ -962,80 +962,137 @@ const interactions = [
 ];
 
 async function seed() {
-  const client = await pool.connect();
+  let client;
+
   try {
+    client = await pool.connect();
+
     await client.query('BEGIN');
 
     for (const s of severities) {
       await client.query(
-        `INSERT INTO severity (severity_id, severity_name, severity_rank, icon, ui_display, ui_display_tw)
+        `INSERT INTO severity
+          (severity_id, severity_name, severity_rank, icon, ui_display, ui_display_tw)
          VALUES ($1,$2,$3,$4,$5,$6)
          ON CONFLICT (severity_id) DO NOTHING`,
-        [s.severity_id, s.severity_name, s.severity_rank, s.icon, s.ui_display, s.ui_display_tw]
+        [
+          s.severity_id,
+          s.severity_name,
+          s.severity_rank,
+          s.icon,
+          s.ui_display,
+          s.ui_display_tw,
+        ],
       );
     }
 
     for (const r of references) {
-
       await client.query(
-  `INSERT INTO reference 
-  (
-    reference_id,
-    title,
-    organization,
-    source_type,
-    year,
-    reference_url
-  )
-  VALUES ($1,$2,$3,$4,$5,$6)
-  ON CONFLICT (reference_id) DO NOTHING`,
-  [
-    r.reference_id,
-    r.title,
-    r.organization,
-    r.source_type,
-    r.year,
-    r.reference_url
-  ]
-);
+        `INSERT INTO reference
+          (reference_id, title, organization, source_type, year, reference_url)
+         VALUES ($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (reference_id) DO NOTHING`,
+        [
+          r.reference_id,
+          r.title,
+          r.organization,
+          r.source_type,
+          r.year,
+          r.reference_url,
+        ],
+      );
     }
 
     for (const h of herbs) {
       await client.query(
-        `INSERT INTO herb (herb_id, herb_name, local_name, description, description_tw)
-         VALUES ($1,$2,$3,$4,$5) ON CONFLICT (herb_id) DO NOTHING`,
-        [h.herb_id, h.herb_name, h.local_name, h.description, h.description_tw]
+        `INSERT INTO herb
+          (herb_id, herb_name, local_name, description, description_tw)
+         VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (herb_id) DO NOTHING`,
+        [
+          h.herb_id,
+          h.herb_name,
+          h.local_name,
+          h.description,
+          h.description_tw,
+        ],
       );
     }
 
     for (const d of drugs) {
       await client.query(
-        `INSERT INTO drug (drug_id, drug_name, generic_name, description, description_tw)
-         VALUES ($1,$2,$3,$4,$5) ON CONFLICT (drug_id) DO NOTHING`,
-        [d.drug_id, d.drug_name, d.generic_name, d.description, d.description_tw]
+        `INSERT INTO drug
+          (drug_id, drug_name, generic_name, description, description_tw)
+         VALUES ($1,$2,$3,$4,$5)
+         ON CONFLICT (drug_id) DO NOTHING`,
+        [
+          d.drug_id,
+          d.drug_name,
+          d.generic_name,
+          d.description,
+          d.description_tw,
+        ],
       );
     }
 
     for (const i of interactions) {
       await client.query(
         `INSERT INTO interaction
-          (interaction_id, herb_id, drug_id, severity_id, reference_id, effect, effect_tw, mechanism, mechanism_tw,
-           recommendation, recommendation_tw, ui_display, ui_display_tw, guidance, guidance_tw, evidence_level)
+          (
+            interaction_id,
+            herb_id,
+            drug_id,
+            severity_id,
+            reference_id,
+            effect,
+            effect_tw,
+            mechanism,
+            mechanism_tw,
+            recommendation,
+            recommendation_tw,
+            ui_display,
+            ui_display_tw,
+            guidance,
+            guidance_tw,
+            evidence_level
+          )
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
          ON CONFLICT (interaction_id) DO NOTHING`,
-        [i.interaction_id, i.herb_id, i.drug_id, i.severity_id, i.reference_id, i.effect, i.effect_tw, i.mechanism, i.mechanism_tw,
-         i.recommendation, i.recommendation_tw, i.ui_display, i.ui_display_tw, i.guidance, i.guidance_tw, i.evidence_level]
+        [
+          i.interaction_id,
+          i.herb_id,
+          i.drug_id,
+          i.severity_id,
+          i.reference_id,
+          i.effect,
+          i.effect_tw,
+          i.mechanism,
+          i.mechanism_tw,
+          i.recommendation,
+          i.recommendation_tw,
+          i.ui_display,
+          i.ui_display_tw,
+          i.guidance,
+          i.guidance_tw,
+          i.evidence_level,
+        ],
       );
     }
 
     await client.query('COMMIT');
-    console.log(`Seed complete: ${herbs.length} herbs, ${drugs.length} drugs, ${severities.length} severities, ${references.length} references, ${interactions.length} interactions.`);
+
+    console.log(
+      `Seed complete: ${herbs.length} herbs, ${drugs.length} drugs, ${severities.length} severities, ${references.length} references, ${interactions.length} interactions.`,
+    );
   } catch (err) {
-    await client.query('ROLLBACK');
+    if (client) {
+      await client.query('ROLLBACK');
+    }
+
     console.error('Seed failed:', err);
     process.exitCode = 1;
   } finally {
-    client.release();
+    if (client) client.release();
     await pool.end();
   }
 }

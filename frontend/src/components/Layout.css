@@ -190,6 +190,28 @@
   flex: none;
 }
 
+/* ---------------------------------------------------------- menu button */
+
+/* Opens the mobile nav drawer. Hidden on desktop; the drawer trigger only
+   makes sense once the top pill nav is replaced by the bottom tab bar. */
+.layout__menu-btn {
+  display: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-soft);
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  flex: none;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+
+.layout__menu-btn:hover {
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+
 /* --------------------------------------------------------- theme toggle */
 
 /* =====================================================
@@ -343,6 +365,17 @@
 
   /* On small screens the top nav is replaced by a bottom tab bar. */
   .layout__nav {
+    display: none;
+  }
+
+  /* Compact header: hamburger opens the drawer that now holds language
+     and theme. Account/sign-in stays put, matching the compact-header mock. */
+  .layout__menu-btn {
+    display: grid;
+  }
+
+  .layout__language-toggle,
+  .layout__theme {
     display: none;
   }
 

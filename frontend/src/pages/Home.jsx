@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AutocompleteInput from '../components/AutocompleteInput';
 import InteractionResultCard from '../components/InteractionResultCard';
 // import { useAuth } from '../context/AuthContext';
@@ -57,6 +58,8 @@ export default function Home() {
   // const { user } = useAuth();
   const { user } = useAuth();
   const { language } = useLanguage();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   console.log("Current language:", language);
 
@@ -86,6 +89,18 @@ export default function Home() {
   useEffect(() => {
     refreshRecent();
   }, [refreshRecent]);
+
+  // MobileNavDrawer can't reach into this page's state directly, so tapping
+  // a Check History row there navigates here with router state instead;
+  // this just forwards that intent into the existing replayCheck below.
+  useEffect(() => {
+    const entry = location.state?.replayCheckEntry;
+    if (!entry) return;
+    replayCheck(entry);
+    // Consume the intent once so it doesn't replay on a later re-render.
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
 
   async function searchHerbs(term) {
     const { match, suggestions } = await api.searchHerbs(term);

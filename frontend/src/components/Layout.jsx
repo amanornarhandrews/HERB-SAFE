@@ -6,6 +6,7 @@ import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../context/LanguageContext';
 import BackendStatus from './BackendStatus';
 import AccountMenu from './AccountMenu';
+import MobileNavDrawer from './MobileNavDrawer';
 import './Layout.css';
 
 const NAV = [
@@ -38,6 +39,12 @@ export default function Layout() {
 const { language, setLanguage } = useLanguage();
   const navRef = useRef(null);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // A route change (e.g. tapping a drawer link) should always close the drawer.
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
 
   // Slide the active-nav indicator to whichever link is current.
   useEffect(() => {
@@ -63,8 +70,30 @@ const { language, setLanguage } = useLanguage();
         <span className="layout__blob layout__blob--c" />
       </div>
 
+      <MobileNavDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        language={language}
+        setLanguage={setLanguage}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
+
       <header className="layout__header">
         <div className="layout__header-inner">
+          <button
+            type="button"
+            className="layout__menu-btn"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open menu"
+            aria-haspopup="menu"
+            aria-expanded={drawerOpen}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
           <NavLink to="/" className="layout__brand" aria-label="HerbSafe home">
             <span className="layout__mark" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 28 28" fill="none">

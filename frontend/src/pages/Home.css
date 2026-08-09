@@ -439,3 +439,11 @@
     font-size: 1.6rem;
   }
 }
+
+@media (max-width: 640px) {
+  /* Check History moves into MobileNavDrawer on mobile; desktop keeps this
+     section exactly as it was. */
+  .home__recent {
+    display: none;
+  }
+}

@@ -199,3 +199,12 @@
     animation: hs-fade-in var(--dur-2) var(--ease-out);
   }
 }
+
+/* Below the app's mobile breakpoint, chat history lives in MobileNavDrawer
+   instead - this sidebar (and its trigger in Chat.jsx) is hidden there. */
+@media (max-width: 640px) {
+  .chat-sidebar,
+  .chat-sidebar__scrim {
+    display: none;
+  }
+}
