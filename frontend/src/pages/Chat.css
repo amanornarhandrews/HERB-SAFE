@@ -89,6 +89,21 @@
   50%      { opacity: 0.4; transform: scale(0.8); }
 }
 
+/* Small, transient feedback when a history action (e.g. delete) fails -
+   same visual language as .home__error, scaled down since it sits inline
+   above the thread rather than as a page-level banner. */
+.chat__history-error {
+  margin: 0 16px 8px;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+  animation: hs-pop var(--dur-3) var(--ease-spring);
+}
+
 /* -------------------------------------------------------------- avatars */
 
 .chat__avatar {

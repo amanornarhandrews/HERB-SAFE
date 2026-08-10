@@ -65,8 +65,10 @@ export default function InteractionResultCard({ result, language }) {
           </div>
         </div>
 
-        {/* <div className="result-card__summary">{result.message}</div> */}
         <div className="result-card__summary">
+          <p className="result-card__summary-label">
+            {language === "tw" ? "Nkyerɛkyerɛmu" : "Summary"}
+          </p>
           {language === "tw"
             ? "Wɔanhu nkitahodi bi a wɔakyerɛw ato hɔ. Eyi nkyerɛ sɛ saa nkabom yi yɛ ahobammɔ koraa. Yɛsrɛ wo bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo."
             : result.message}
@@ -81,16 +83,6 @@ export default function InteractionResultCard({ result, language }) {
 
   const tone = SEVERITY_TONE[severity.id] || "unknown";
 
-  console.log("SUMMARY DATA:", {
-    uiDisplay: interaction.uiDisplay,
-    uiDisplayTw: interaction.uiDisplayTw,
-    raw_ui_display: interaction.ui_display,
-    raw_ui_display_tw: interaction.ui_display_tw,
-  });
-
-
-  console.log("Card language:", language);
-  console.log("Result:", result);
   return (
     <article className={`result-card result-card--${tone}`}>
       {/* HEADER */}
@@ -126,8 +118,8 @@ export default function InteractionResultCard({ result, language }) {
             severityId={severity.id}
             severityName={
               language === "tw"
-                ? severity.ui_display_tw || severity.ui_display
-                : severity.ui_display
+                ? severity.uiDisplayTw || severity.ui_display_tw || severity.uiDisplay || severity.ui_display
+                : severity.uiDisplay || severity.ui_display
             }
             size="sm"
           />
@@ -137,6 +129,9 @@ export default function InteractionResultCard({ result, language }) {
       {/* SUMMARY */}
       {(interaction.uiDisplay || interaction.ui_display) && (
         <div className="result-card__summary hs-stagger">
+          <p className="result-card__summary-label">
+            {language === "tw" ? "Nkyerɛkyerɛmu" : "Summary"}
+          </p>
           {language === "tw"
             ? interaction.uiDisplayTw ||
             interaction.ui_display_tw ||
@@ -152,7 +147,6 @@ export default function InteractionResultCard({ result, language }) {
         <span className="result-card__chip" style={{ "--i": 2 }}>
           {language === "tw" ? "Adanse: " : "Evidence: "}
 
-          {/* {interaction.evidenceLevel || "Not stated"} */}
           {interaction.evidenceLevel
             ? language === "tw"
               ? EVIDENCE_LABELS[interaction.evidenceLevel]?.tw ||

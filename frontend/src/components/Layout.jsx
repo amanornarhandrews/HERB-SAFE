@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-// import { useTheme } from '../hooks/useTheme';
-
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../context/LanguageContext';
 import BackendStatus from './BackendStatus';
@@ -32,11 +30,9 @@ function MoonIcon() {
 }
 
 export default function Layout() {
-// export default function Layout({ language, setLanguage }){
   const location = useLocation();
-  // const { theme, toggleTheme } = useTheme();
   const { theme, toggleTheme } = useTheme();
-const { language, setLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const navRef = useRef(null);
   const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -137,22 +133,6 @@ const { language, setLanguage } = useLanguage();
             ))}
           </nav>
 
-          {/* <div className="layout__actions">
-            <button
-              type="button"
-              className="layout__theme"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              // keyed so the icon re-mounts and replays its swap animation 
-              <span className="layout__theme-icon" key={theme}>
-                {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-              </span>
-            </button>
-            <AccountMenu />
-          </div> */}
-
           <div className="layout__actions">
             <div className="layout__language-toggle">
               <button
@@ -184,7 +164,7 @@ const { language, setLanguage } = useLanguage();
               </span>
             </button>
 
-            <AccountMenu />
+            <AccountMenu language={language} />
           </div>
         </div>
       </header>

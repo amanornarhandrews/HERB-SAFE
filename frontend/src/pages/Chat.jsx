@@ -10,11 +10,6 @@ import './Chat.css';
 import { useLanguage } from '../context/LanguageContext';
 
 
-// const WELCOME = {
-//   role: 'assistant',
-//   text: "Hi, I'm the HerbSafe assistant. Ask me things like \"Can I take Moringa with Metformin?\" or \"What is Ginger used for?\" You can also write in Twi.",
-// };
-
 const WELCOME = (language = "en") => ({
  role:"assistant",
  text:
@@ -26,11 +21,18 @@ const WELCOME = (language = "en") => ({
 });
 
 
-const QUICK_PROMPTS = [
-  'Can I take Moringa with Metformin?',
-  'What is Ginger used for?',
-  'Is Sobolo safe with Warfarin?',
-];
+const QUICK_PROMPTS = (language = "en") =>
+  language === "tw"
+    ? [
+      'Metumi de Moringa afra Metformin anaa?',
+      'Dɛn na wɔde Akakaduro yɛ?',
+      'Sobolo ne Warfarin yɛ ahobammɔ anaa?',
+    ]
+    : [
+      'Can I take Moringa with Metformin?',
+      'What is Ginger used for?',
+      'Is Sobolo safe with Warfarin?',
+    ];
 
 function extractSuggestions(res) {
   // herb_info / drug_info intents return suggestions at the top level;
@@ -44,17 +46,13 @@ function extractSuggestions(res) {
 const newSessionId = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `s-${Date.now()}`;
 
-// export default function Chat() {
-
-// export default function Chat({ language }) {
 export default function Chat() {
   const { user, isGuest } = useAuth();
   const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // const [messages, setMessages] = useState([WELCOME]);
-  const [messages,setMessages] = useState([WELCOME(language)]);
+  const [messages, setMessages] = useState([WELCOME(language)]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -65,6 +63,9 @@ export default function Chat() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  // Small, transient feedback for history actions that fail silently
+  // otherwise (e.g. a delete that doesn't reach the server).
+  const [historyError, setHistoryError] = useState(null);
 
   const scrollRef = useRef(null);
   const textareaRef = useRef(null);
@@ -123,8 +124,6 @@ export default function Chat() {
     setMessages((m) => [...m, { role: 'user', text }]);
     setSending(true);
     try {
-      // const res = await api.sendChatMessage(sessionId.current, text, conversationId);
-
       const res = await api.sendChatMessage(
         sessionId.current,
         text,
@@ -142,14 +141,22 @@ export default function Chat() {
       }
       if (res.conversationId) refreshConversations();
     } catch (err) {
-      setMessages((m) => [...m, { role: 'assistant', text: `Something went wrong: ${err.message}`, error: true }]);
+      setMessages((m) => [
+        ...m,
+        {
+          role: 'assistant',
+          text: language === 'tw'
+            ? `Biribi ankɔ yiye: ${err.message}`
+            : `Something went wrong: ${err.message}`,
+          error: true,
+        },
+      ]);
     } finally {
       setSending(false);
     }
   }
 
   function startNewChat() {
-    // setMessages([WELCOME]);
     setMessages([WELCOME(language)]);
     setConversationId(null);
     setInput('');
@@ -165,11 +172,19 @@ export default function Chat() {
     setSending(true);
     try {
       const { messages: saved } = await api.getConversation(id);
-      setMessages(saved.length ? saved : [WELCOME]);
+      setMessages(saved.length ? saved : [WELCOME(language)]);
       setConversationId(id);
       sessionId.current = newSessionId();
     } catch (err) {
-      setMessages([{ role: 'assistant', text: `Could not open that chat: ${err.message}`, error: true }]);
+      setMessages([
+        {
+          role: 'assistant',
+          text: language === 'tw'
+            ? `Yɛantumi ammue saa nkɔmmɔbɔ no: ${err.message}`
+            : `Could not open that chat: ${err.message}`,
+          error: true,
+        },
+      ]);
     } finally {
       setSending(false);
     }
@@ -181,7 +196,12 @@ export default function Chat() {
       setConversations((list) => list.filter((c) => c.id !== id));
       if (id === conversationId) startNewChat();
     } catch {
-      /* leave the row in place if the delete failed */
+      setHistoryError(
+        language === "tw"
+          ? "Yɛrentumi mpopa nkɔmmɔbɔ yi. Yɛsrɛ wo, san yɛ bio."
+          : "Unable to delete this conversation. Please try again."
+      );
+      setTimeout(() => setHistoryError(null), 4000);
     }
   }
 
@@ -206,8 +226,6 @@ export default function Chat() {
     sendText(value);
   }
 
-  console.log("Chat language:", language);
-
   return (
     <div className="chat-shell">
       <ChatSidebar
@@ -216,6 +234,7 @@ export default function Chat() {
         activeId={conversationId}
         loading={historyLoading}
         isGuest={isGuest}
+        language={language}
         onSelect={openConversation}
         onNew={startNewChat}
         onDelete={deleteConversation}
@@ -226,6 +245,7 @@ export default function Chat() {
       <AuthDialog
         open={authOpen}
         initialMode="signup"
+        language={language}
         onClose={() => setAuthOpen(false)}
       />
 
@@ -256,21 +276,29 @@ export default function Chat() {
             >
               🌿
             </span>
-            <h2>Ask HerbSafe</h2>
+            <h2>{language === "tw" ? "Bisa HerbSafe" : "Ask HerbSafe"}</h2>
 
            </div>
           <span className="chat__hint">
             <span className="chat__hint-dot" aria-hidden="true" />
-            {isGuest ? "Not saved" : "Saving to your account"}
+            {isGuest
+              ? language === "tw" ? "Wɔnkora" : "Not saved"
+              : language === "tw" ? "Yɛrekora wɔ wo akawnt mu" : "Saving to your account"}
           </span>
         </div>
+
+        {historyError && (
+          <p className="chat__history-error" role="alert">
+            {historyError}
+          </p>
+        )}
 
         <div className="chat__thread" ref={scrollRef}>
           {/* Suggestions live inside the thread so they scroll away with the
             conversation instead of permanently occupying vertical space. */}
           {messages.length === 1 && (
             <div className="chat__prompts">
-              {QUICK_PROMPTS.map((prompt, i) => (
+              {QUICK_PROMPTS(language).map((prompt, i) => (
                 <button
                   key={prompt}
                   type="button"
@@ -296,22 +324,14 @@ export default function Chat() {
                 className={`chat__bubble chat__bubble--${m.role}${m.error ? " is-error" : ""}`}
               >
                 <span className="chat__bubble-role">
-                  {m.role === "assistant" ? "HerbSafe" : "You"}
+                  {m.role === "assistant" ? "HerbSafe" : language === "tw" ? "Wo" : "You"}
                 </span>
-                {/* <p>{m.text}</p> */}
 
                 <div className="chat__markdown">
   <ReactMarkdown>
     {m.text}
   </ReactMarkdown>
 </div>
-
-                {/* {m.result && (
-                  <div className="chat__result">
-                    <InteractionResultCard result={m.result} />
-                  </div>
-                )} */}
-
 
               {m.result && (
               <div className="chat__result">
@@ -365,16 +385,20 @@ export default function Chat() {
               ref={textareaRef}
               rows={1}
               value={input}
-              placeholder="Ask about a herb and a medication…"
+              placeholder={
+                language === "tw"
+                  ? "Bisa afifide aduro ne aduro ho asɛm…"
+                  : "Ask about a herb and a medication…"
+              }
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={sending}
-              aria-label="Your message"
+              aria-label={language === "tw" ? "Wo nkra" : "Your message"}
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              aria-label="Send message"
+              aria-label={language === "tw" ? "Fa nkra no kɔ" : "Send message"}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -391,8 +415,14 @@ export default function Chat() {
             </button>
           </form>
           <p className="chat__disclaimer">
-            Demo dataset for educational purposes &middot; not a substitute for
-            professional medical advice
+            {language === "tw"
+              ? "Eyi yɛ nhwɛso data ma adesua nkutoo. Bisa oduruyɛfo anaa apɔwmuden ho ɔbenfo ansa na woayɛ gyinae."
+              : (
+                <>
+                  Demo dataset for educational purposes &middot; not a substitute for
+                  professional medical advice
+                </>
+              )}
           </p>
         </div>
       </div>

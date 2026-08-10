@@ -15,7 +15,7 @@ function Highlight({ text, query }) {
 }
 
 // Generic search-with-suggestions input, used for both herb and drug pickers.
-export default function AutocompleteInput({ label, placeholder, onSearch, onSelect, selected, idKey, nameKey, icon }) {
+export default function AutocompleteInput({ label, placeholder, onSearch, onSelect, selected, idKey, nameKey, icon, language = 'en' }) {
   const [term, setTerm] = useState('');
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
@@ -105,7 +105,7 @@ export default function AutocompleteInput({ label, placeholder, onSearch, onSele
             type="button"
             className="ac__clear"
             onClick={() => onSelect(null)}
-            aria-label={`Clear ${label}`}
+            aria-label={language === 'tw' ? `Popa ${label}` : `Clear ${label}`}
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -154,7 +154,9 @@ export default function AutocompleteInput({ label, placeholder, onSearch, onSele
           )}
 
           {showEmpty && (
-            <div className="ac__empty">No match for &ldquo;{term}&rdquo;</div>
+            <div className="ac__empty">
+              {language === 'tw' ? <>Biara nni hɔ ma &ldquo;{term}&rdquo;</> : <>No match for &ldquo;{term}&rdquo;</>}
+            </div>
           )}
         </div>
       )}

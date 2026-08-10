@@ -6,7 +6,7 @@ import './AccountMenu.css';
 const initialOf = (user) =>
   (user?.displayName?.trim() || user?.email || '?').trim().charAt(0).toUpperCase();
 
-export default function AccountMenu() {
+export default function AccountMenu({ language = 'en' }) {
   const { user, loading, signOut } = useAuth();
   const [dialog, setDialog] = useState(null); // null | 'signin' | 'signup'
   const [open, setOpen] = useState(false);
@@ -36,9 +36,14 @@ export default function AccountMenu() {
     return (
       <>
         <button type="button" className="account__signin" onClick={() => setDialog('signin')}>
-          Sign in
+          {language === 'tw' ? 'Hyɛn mu' : 'Sign in'}
         </button>
-        <AuthDialog open={Boolean(dialog)} initialMode={dialog || 'signin'} onClose={() => setDialog(null)} />
+        <AuthDialog
+          open={Boolean(dialog)}
+          initialMode={dialog || 'signin'}
+          language={language}
+          onClose={() => setDialog(null)}
+        />
       </>
     );
   }
@@ -60,10 +65,14 @@ export default function AccountMenu() {
       {open && (
         <div className="account__menu" role="menu">
           <div className="account__identity">
-            <strong>{user.displayName || 'Signed in'}</strong>
+            <strong>{user.displayName || (language === 'tw' ? 'Wahyɛn mu' : 'Signed in')}</strong>
             <small>{user.email}</small>
           </div>
-          <p className="account__note">Your chats and checks are being saved.</p>
+          <p className="account__note">
+            {language === 'tw'
+              ? 'Yɛrekora wo nkɔmmɔbɔ ne wo nhwɛso.'
+              : 'Your chats and checks are being saved.'}
+          </p>
           <button
             type="button"
             role="menuitem"
@@ -73,7 +82,7 @@ export default function AccountMenu() {
               signOut();
             }}
           >
-            Sign out
+            {language === 'tw' ? 'Fi adi' : 'Sign out'}
           </button>
         </div>
       )}

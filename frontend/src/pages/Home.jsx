@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AutocompleteInput from '../components/AutocompleteInput';
 import InteractionResultCard from '../components/InteractionResultCard';
-// import { useAuth } from '../context/AuthContext';
-
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
@@ -21,11 +19,18 @@ const EXAMPLES = [
   { herb: 'Turmeric', drug: 'Coumadin' },
 ];
 
-const TIPS = [
-  'Use the exact herb or medication name where possible.',
-  'Read both the effect and the recommendation, not just the severity.',
-  'Confirm anything above Low risk with a qualified clinician.',
-];
+const TIPS = (language = "en") =>
+  language === "tw"
+    ? [
+      'Sɛ ebetumi a, fa afifide aduro anaa aduro din pɔtee no di dwuma.',
+      'Kenkan nea ɛbɛba (effect) ne afotusɛm no nyinaa, ɛnyɛ atesie no nko ara.',
+      'Sɛ atesie no boro Low a, gyina oduruyɛfo anim si so dua.',
+    ]
+    : [
+      'Use the exact herb or medication name where possible.',
+      'Read both the effect and the recommendation, not just the severity.',
+      'Confirm anything above Low risk with a qualified clinician.',
+    ];
 
 function ResultSkeleton() {
   return (
@@ -51,17 +56,10 @@ function ResultSkeleton() {
 
 
 export default function Home() {
-// export default function Home() {
-// export default function Home({ language }) {
-
-
-  // const { user } = useAuth();
   const { user } = useAuth();
   const { language } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
-
-  console.log("Current language:", language);
 
   const [herb, setHerb] = useState(null);
   const [drug, setDrug] = useState(null);
@@ -69,6 +67,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [recent, setRecent] = useState([]);
+  // Small, transient feedback for history actions that fail silently
+  // otherwise (e.g. clearing check history without it reaching the server).
+  const [historyError, setHistoryError] = useState(null);
   const resultRef = useRef(null);
 
   const ready = Boolean(herb && drug);
@@ -182,37 +183,44 @@ export default function Home() {
     <div className="home">
       {/* The task itself leads the page. Context is one line, not a hero block. */}
       <header className="home__intro">
-        <h1>Check a herb&#8209;drug combination</h1>
+        <h1>
+          {language === "tw"
+            ? "Hwɛ sɛnea afifide aduro ne aduro bɛfra"
+            : <>Check a herb&#8209;drug combination</>}
+        </h1>
         <p>
-          Pick a herbal medicine and a medication to see documented interactions, severity, and
-          what to do about it.
+          {language === "tw"
+            ? "Paw afifide aduro ne aduro na hwɛ nkitahodi a wɔakyerɛw ato hɔ, atesie, ne nea ɛsɛ sɛ woyɛ."
+            : "Pick a herbal medicine and a medication to see documented interactions, severity, and what to do about it."}
         </p>
       </header>
 
       <section className="home__search" aria-label="Interaction checker">
         <div className="home__fields">
           <AutocompleteInput
-            label="Herbal medicine"
-            placeholder="e.g. Moringa, Sobolo, Ginger"
+            label={language === "tw" ? "Afifide aduro" : "Herbal medicine"}
+            placeholder={language === "tw" ? "sk. Moringa, Sobolo, Akakaduro" : "e.g. Moringa, Sobolo, Ginger"}
             icon="🌿"
             onSearch={searchHerbs}
             onSelect={setHerb}
             selected={herb}
             idKey="herb_id"
             nameKey="herb_name"
+            language={language}
           />
           <span className="home__fields-join" aria-hidden="true">
             +
           </span>
           <AutocompleteInput
-            label="Medication"
-            placeholder="e.g. Metformin, Warfarin"
+            label={language === "tw" ? "Aduro" : "Medication"}
+            placeholder={language === "tw" ? "sk. Metformin, Warfarin" : "e.g. Metformin, Warfarin"}
             icon="💊"
             onSearch={searchDrugs}
             onSelect={setDrug}
             selected={drug}
             idKey="drug_id"
             nameKey="drug_name"
+            language={language}
           />
           <button
             className={`home__check-btn${ready && !loading ? ' is-ready' : ''}`}
@@ -222,11 +230,11 @@ export default function Home() {
             {loading ? (
               <>
                 <span className="home__btn-spinner" aria-hidden="true" />
-                Checking&hellip;
+                {language === "tw" ? "Rehwɛ…" : <>Checking&hellip;</>}
               </>
             ) : (
               <>
-                Check
+                {language === "tw" ? "Hwɛ" : "Check"}
                 <span className="home__btn-arrow" aria-hidden="true">
                   →
                 </span>
@@ -238,14 +246,16 @@ export default function Home() {
         <div className="home__search-foot">
           <p className="home__status">
             {ready
-              ? 'Ready to check.'
+              ? (language === "tw" ? "Woasiesie sɛ wobɛhwɛ." : "Ready to check.")
               : herb || drug
-                ? `Now choose a ${herb ? 'medication' : 'herbal medicine'}.`
-                : 'Start typing in either field.'}
+                ? (language === "tw"
+                  ? `Afei paw ${herb ? "aduro" : "afifide aduro"}.`
+                  : `Now choose a ${herb ? 'medication' : 'herbal medicine'}.`)
+                : (language === "tw" ? "Fi ase kyerɛw wɔ eyinom mu baako." : "Start typing in either field.")}
           </p>
           {(herb || drug || result) && (
             <button type="button" className="home__clear" onClick={clearAll}>
-              Clear
+              {language === "tw" ? "Popa" : "Clear"}
             </button>
           )}
         </div>
@@ -271,7 +281,9 @@ export default function Home() {
         {/* Empty state doubles as onboarding: real combinations to try. */}
         {!loading && !result && (
           <div className="home__empty">
-            <p className="home__empty-label">Or try one of these</p>
+            <p className="home__empty-label">
+              {language === "tw" ? "Anaasɛ sɔ eyinom mu baako hwɛ" : "Or try one of these"}
+            </p>
             <div className="home__examples">
               {EXAMPLES.map((ex, i) => (
                 <button
@@ -293,19 +305,37 @@ export default function Home() {
         )}
       </section>
 
+      {historyError && (
+        <p className="home__error" role="alert">
+          <span aria-hidden="true">!</span>
+          {historyError}
+        </p>
+      )}
+
       {/* Saved checks, for signed-in users only. */}
       {user && recent.length > 0 && (
         <section className="home__recent" aria-label="Recent checks">
           <div className="home__recent-head">
-            <p className="home__recent-label">Your recent checks</p>
+            <p className="home__recent-label">
+              {language === "tw" ? "Wo nhwɛso a woayɛ nnansa yi" : "Your recent checks"}
+            </p>
             <button
               type="button"
               onClick={async () => {
-                await api.clearChecks().catch(() => {});
-                setRecent([]);
+                try {
+                  await api.clearChecks();
+                  setRecent([]);
+                } catch {
+                  setHistoryError(
+                    language === "tw"
+                      ? "Yɛrentumi mpopa wo nhwɛso ahorow no. Yɛsrɛ wo, san yɛ bio."
+                      : "Unable to clear your check history. Please try again."
+                  );
+                  setTimeout(() => setHistoryError(null), 4000);
+                }
               }}
             >
-              Clear
+              {language === "tw" ? "Popa" : "Clear"}
             </button>
           </div>
           <div className="home__recent-list">
@@ -328,7 +358,7 @@ export default function Home() {
 
       {/* Guidance sits after the task, where it informs rather than blocks. */}
       <aside className="home__tips">
-        {TIPS.map((tip) => (
+        {TIPS(language).map((tip) => (
           <p key={tip}>{tip}</p>
         ))}
       </aside>

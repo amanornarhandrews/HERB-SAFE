@@ -221,4 +221,5 @@ request('/chat', {
     request(`/history/conversations/${id}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
   listChecks: async () => (await request('/history/checks')).checks,
   clearChecks: () => request('/history/checks', { method: 'DELETE' }),
+  deleteCheck: (id) => request(`/history/checks/${id}`, { method: 'DELETE' }),
 };

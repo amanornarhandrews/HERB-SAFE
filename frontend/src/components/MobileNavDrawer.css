@@ -92,25 +92,53 @@
     border-color: var(--primary);
   }
 
+  /* Small, transient feedback when a history action (delete/clear) fails. */
+  .mobile-drawer__error {
+    flex: none;
+    margin: 8px 14px 0;
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 600;
+    animation: hs-pop var(--dur-3) var(--ease-spring);
+  }
+
   /* ------------------------------------------------------- scroll area */
 
+  /* Fixed height (fills whatever space is left between the New Chat button
+     and the sticky bottom bar); the two sections below split it equally and
+     scroll independently, so a long chat list can never push check history
+     down or under the bottom bar. */
   .mobile-drawer__scroll {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
     padding: 8px 14px 12px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
   }
 
   /* ----------------------------------------------------- history groups */
+
+  .mobile-drawer__history {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
 
   .mobile-drawer__history-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .mobile-drawer__history-title {
@@ -121,9 +149,23 @@
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--ink-faint);
+    flex: none;
+  }
+
+  /* Chat History has no Clear button, so its title stands alone and carries
+     its own border/spacing. Check History's title sits inside the head row
+     above instead, which already provides that border/spacing once. */
+  .mobile-drawer__history > .mobile-drawer__history-title {
     border-bottom: 1px solid var(--border-soft);
     padding-bottom: 8px;
     margin-bottom: 6px;
+  }
+
+  /* The only part of each section that actually scrolls. */
+  .mobile-drawer__history-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .mobile-drawer__clear {
@@ -183,7 +225,12 @@
     text-overflow: ellipsis;
   }
 
+  /* Shared by both Chat History and Check History rows so the two delete
+     buttons are pixel-identical - size, spacing, hover, everything. The
+     visible box stays 28px (keeps rows compact); an invisible pseudo-element
+     pads the actual tap target out to ~44px for comfortable mobile use. */
   .mobile-drawer__history-item-delete {
+    position: relative;
     display: grid;
     place-items: center;
     flex: none;
@@ -194,6 +241,12 @@
     border-radius: var(--r-xs);
     background: transparent;
     color: var(--ink-faint);
+  }
+
+  .mobile-drawer__history-item-delete::after {
+    content: '';
+    position: absolute;
+    inset: -8px -8px -8px -4px;
   }
 
   .mobile-drawer__history-item-delete:hover {
@@ -209,7 +262,23 @@
     gap: 4px;
   }
 
+  /* Row container - same shape/hover as .mobile-drawer__history-item so the
+     open-button and shared delete-button line up the same way. */
   .mobile-drawer__check-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-radius: var(--r-sm);
+    transition: background var(--dur-2) var(--ease-out);
+  }
+
+  .mobile-drawer__check-item:hover {
+    background: var(--surface-sunken);
+  }
+
+  .mobile-drawer__check-item-open {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 9px;
@@ -221,11 +290,6 @@
     font-size: 0.85rem;
     font-weight: 600;
     text-align: left;
-    transition: background var(--dur-2) var(--ease-out);
-  }
-
-  .mobile-drawer__check-item:hover {
-    background: var(--surface-sunken);
   }
 
   .mobile-drawer__check-pair {

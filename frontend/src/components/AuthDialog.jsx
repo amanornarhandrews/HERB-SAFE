@@ -6,6 +6,7 @@ export default function AuthDialog({
   open,
   onClose,
   initialMode = 'signin',
+  language = 'en',
 }) {
   const { signIn, signUp } = useAuth();
 
@@ -118,26 +119,32 @@ export default function AuthDialog({
           type="button"
           className="auth-dialog__close"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={language === 'tw' ? 'To mu' : 'Close'}
         >
           ×
         </button>
 
         <h2 id="auth-title">
-          {isSignUp ? 'Create an account' : 'Welcome back'}
+          {isSignUp
+            ? (language === 'tw' ? 'Yɛ akawnt' : 'Create an account')
+            : (language === 'tw' ? 'Akwaaba bio' : 'Welcome back')}
         </h2>
 
         <p className="auth-dialog__lede">
           {isSignUp
-            ? 'Save your chats and checks so you can come back to them later.'
-            : 'Sign in to see your saved chats and checks.'}
+            ? (language === 'tw'
+              ? 'Kora wo nkɔmmɔbɔ ne wo nhwɛso so na woasan aba abɛhwɛ bio.'
+              : 'Save your chats and checks so you can come back to them later.')
+            : (language === 'tw'
+              ? 'Hyɛn mu na woahwɛ wo nkɔmmɔbɔ ne nhwɛso a woakora.'
+              : 'Sign in to see your saved chats and checks.')}
         </p>
 
         <form onSubmit={handleSubmit}>
           {isSignUp && (
             <label>
               <span>
-                Name <em>(optional)</em>
+                {language === 'tw' ? <>Din <em>(ɛho nhia)</em></> : <>Name <em>(optional)</em></>}
               </span>
 
               <input
@@ -173,8 +180,8 @@ export default function AuthDialog({
               onChange={(e) => setPassword(e.target.value)}
               placeholder={
                 isSignUp
-                  ? 'At least 8 characters'
-                  : 'Your password'
+                  ? (language === 'tw' ? 'Nkyerɛde 8 anaa boro saa' : 'At least 8 characters')
+                  : (language === 'tw' ? 'Wo password' : 'Your password')
               }
               autoComplete={
                 isSignUp
@@ -208,21 +215,21 @@ export default function AuthDialog({
                 />
 
                 {isSignUp
-                  ? 'Creating account…'
-                  : 'Signing in…'}
+                  ? (language === 'tw' ? 'Ɛreyɛ akawnt…' : 'Creating account…')
+                  : (language === 'tw' ? 'Ɛrehyɛn mu…' : 'Signing in…')}
               </>
             ) : isSignUp ? (
-              'Create account'
+              language === 'tw' ? 'Yɛ akawnt' : 'Create account'
             ) : (
-              'Sign in'
+              language === 'tw' ? 'Hyɛn mu' : 'Sign in'
             )}
           </button>
         </form>
 
         <p className="auth-dialog__switch">
           {isSignUp
-            ? 'Already have an account?'
-            : "Don't have an account?"}
+            ? (language === 'tw' ? 'Wowɔ akawnt dedaw?' : 'Already have an account?')
+            : (language === 'tw' ? 'Wonni akawnt?' : "Don't have an account?")}
 
           <button
             type="button"
@@ -235,13 +242,21 @@ export default function AuthDialog({
               setError(null);
             }}
           >
-            {isSignUp ? 'Sign in' : 'Create one'}
+            {isSignUp
+              ? (language === 'tw' ? 'Hyɛn mu' : 'Sign in')
+              : (language === 'tw' ? 'Yɛ baako' : 'Create one')}
           </button>
         </p>
 
         <p className="auth-dialog__guest">
-          You can keep using HerbSafe without an account —
-          your history just won&rsquo;t be saved.
+          {language === 'tw'
+            ? "Wobɛtumi de HerbSafe adi dwuma a wonni akawnt — wo abakɔsɛm nkoraa."
+            : (
+              <>
+                You can keep using HerbSafe without an account —
+                your history just won&rsquo;t be saved.
+              </>
+            )}
         </p>
       </div>
     </div>

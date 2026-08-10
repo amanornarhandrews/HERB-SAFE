@@ -15,12 +15,22 @@ export function groupByDay(conversations) {
   return Object.entries(groups).filter(([, list]) => list.length);
 }
 
+// Display labels for groupByDay's (English) group keys. Shared shape used by
+// both ChatSidebar and MobileNavDrawer so the two read the same either way.
+export const DAY_GROUP_LABEL_TW = {
+  Today: 'Nnɛ',
+  Yesterday: 'Ɛnnora',
+  'Previous 7 days': 'Nnaawɔtwe a etwaam',
+  Older: 'Tete',
+};
+
 export default function ChatSidebar({
   open,
   conversations,
   activeId,
   loading,
   isGuest,
+  language = 'en',
   onSelect,
   onNew,
   onDelete,
@@ -37,16 +47,22 @@ export default function ChatSidebar({
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          New chat
+          {language === 'tw' ? 'Nkɔmmɔbɔ foforo' : 'New chat'}
         </button>
 
         <div className="chat-sidebar__body">
           {isGuest ? (
             <div className="chat-sidebar__empty">
-              <p className="chat-sidebar__empty-title">Your chats aren&rsquo;t saved</p>
-              <p>Sign in to keep your conversations and come back to them later.</p>
+              <p className="chat-sidebar__empty-title">
+                {language === 'tw' ? 'Wɔnkora wo nkɔmmɔbɔ' : "Your chats aren't saved"}
+              </p>
+              <p>
+                {language === 'tw'
+                  ? 'Hyɛn mu na woakora wo nkɔmmɔbɔ na woasan aba abɛhwɛ bio.'
+                  : 'Sign in to keep your conversations and come back to them later.'}
+              </p>
               <button type="button" onClick={onSignIn}>
-                Sign in
+                {language === 'tw' ? 'Hyɛn mu' : 'Sign in'}
               </button>
             </div>
           ) : loading ? (
@@ -57,13 +73,21 @@ export default function ChatSidebar({
             </div>
           ) : conversations.length === 0 ? (
             <div className="chat-sidebar__empty">
-              <p className="chat-sidebar__empty-title">No saved chats yet</p>
-              <p>Ask a question and it will appear here.</p>
+              <p className="chat-sidebar__empty-title">
+                {language === 'tw' ? 'Nkɔmmɔbɔ biara nni hɔ' : 'No saved chats yet'}
+              </p>
+              <p>
+                {language === 'tw'
+                  ? 'Bisa asɛm na ɛbɛda adi wɔ ha.'
+                  : 'Ask a question and it will appear here.'}
+              </p>
             </div>
           ) : (
             groupByDay(conversations).map(([label, list]) => (
               <div key={label} className="chat-sidebar__group">
-                <p className="chat-sidebar__group-label">{label}</p>
+                <p className="chat-sidebar__group-label">
+                  {language === 'tw' ? DAY_GROUP_LABEL_TW[label] || label : label}
+                </p>
                 {list.map((c) => (
                   <div
                     key={c.id}

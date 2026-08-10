@@ -301,10 +301,9 @@
 }
 
 
-/* Small label before summary text */
-.result-card__summary::before {
-  content: "Summary";
-
+/* Small label before summary text - rendered in JSX now (not ::before)
+   so it can switch language; styling is unchanged. */
+.result-card__summary-label {
   display: block;
 
   margin-bottom: 6px;

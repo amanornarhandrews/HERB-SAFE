@@ -134,4 +134,18 @@ router.delete('/checks', async (req, res, next) => {
   }
 });
 
+// DELETE /api/history/checks/:id - remove a single check record
+router.delete('/checks/:id', async (req, res, next) => {
+  try {
+    const { rowCount } = await db.query(
+      'DELETE FROM check_history WHERE check_id = $1 AND user_id = $2',
+      [req.params.id, req.user.userId]
+    );
+    if (!rowCount) return res.status(404).json({ error: 'Check not found.' });
+    res.json({ deleted: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
